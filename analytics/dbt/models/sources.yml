@@ -1,0 +1,15 @@
+version: 2
+sources:
+  - name: frozen
+    schema: "{{ env_var('WATER_DBT_INPUT_SCHEMA') }}"
+    description: Read-only input tables from a single admitted warehouse snapshot.
+    tables:
+      - name: context
+      - name: series
+      - name: observations
+      - name: versions
+      - name: receipts
+      - name: checkpoints
+      - name: attempts
+      - name: absence
+      - name: lineage

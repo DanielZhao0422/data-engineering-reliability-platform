@@ -37,6 +37,22 @@ The offline suite now includes warehouse tests for configuration, migration inve
 
 Phase 4 closeout verified the retained owner Linux gate with ten passing steps and project cleanup. Windows Python 3.12.16 passed 61 full offline tests, 60 local CI-mode tests, 10 warehouse and 21 acquisition tests as subsets, and 9 separate compatibility tests. Every invocation had zero failures and skips. Git Bash passed all nine Docker-stub prerequisite tests and five Bash syntax checks. Dependency integrity, Ruff lint/format, in-memory compilation and Git whitespace checks passed. The closeout ran no new database gate or hosted CI job. [Phase 4 verification](warehouse-verification.md)
 
+Phase 5C audited the retained owner Linux gate and verified the repaired recreation comparison. The closeout used Windows Python 3.12.16 and Git Bash. It changed documentation and the private evidence inventory. There was no executable change requiring a new integration run. The owner had executed `wsl -d Ubuntu -- bash scripts/warehouse.sh verify-analytics` before the audit. Hosted CI, fresh hash-locked installation, and Phase 6 scheduling were unexecuted. [Phase 5C evidence](analytics-verification.md)
+
+| Check executed from the repository root | Result |
+| --- | --- |
+| `.\.conda\python.exe -B scripts/check_offline.py` | 78 passed, zero failed or skipped (62 application and 16 research) |
+| `.\.conda\python.exe -B scripts/check_offline.py --ci` | 77 passed, zero failed or skipped (62 application and 15 research). CI mode excludes the private retained-log check by selection. |
+| With `PYTHONPATH=src`, `.\.conda\python.exe -B -m unittest discover -s tests/unit -p PATTERN` for `test_analytics*.py`, `test_analytics_fingerprints.py`, `test_warehouse.py` and `test_acquisition.py` | 17 analytical, two fingerprint, 10 warehouse and 21 acquisition passed. Zero failures or skips. These subsets overlap the offline suites, and the fingerprint cases are part of the 17 analytical tests. |
+| `.\.conda\python.exe -B -m unittest discover -s compatibility/local -p 'test_*.py'` | Nine passed, zero failed or skipped |
+| Git Bash `tests/warehouse_prerequisites.sh` | 12 Docker-stub cases passed, including two fingerprint-routing cases. Zero failures or skips. |
+| `.\.conda\python.exe -m pip check` | No broken requirements |
+| `.\.conda\python.exe -m ruff check src tests scripts` and `.\.conda\python.exe -m ruff format --check src tests scripts` | Clean lint and 31 formatted files. Both Ruff checks also passed for `compatibility/local` with six formatted files. |
+| Python `compile(..., 'exec')` in memory and Git Bash `-n` on the five tracked shell scripts | 41 Python files and five shell files passed |
+| `git diff --check 8fc86db` and `git diff --no-index --check -- NUL PATH` for each new path | No whitespace errors |
+
+The audit also used PowerShell and local Python reads to compare regressed files and inventories, archive digests and raw observations, dbt invocation IDs and status counts, release output hashes and persistence results. Archive and runtime commands were read-only apart from creating the private closeout fingerprint inventory.
+
 ## Version control and preservation
 
 The baseline before edits was AGENTS plus seven Phase 1B architecture files, ten Phase 1A feasibility files, and seventeen readable external review files (summary, request log and fifteen bodies). The review bodies contain 47,247 bytes. For the 34 readable research files, the SHA-256 of sorted UTF-8 `relative-path<TAB>size<TAB>sha256<LF>` lines with slash-separated paths is `ec92d664f950b5696c8d9e6f85307ce66fff84d44dcf014d54f6b84d0116da24`. The original run is kept separately and directory enumeration is ACL-denied in the managed workspace. The baseline covers its readable review copy and preserves the original in place.

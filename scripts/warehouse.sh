@@ -1,20 +1,22 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-if [[ "$#" != 1 || "$1" != verify ]]; then
-    printf '%s\n' 'Usage: bash scripts/warehouse.sh verify' >&2
+if [[ "$#" != 1 || ( "$1" != verify && "$1" != verify-analytics ) ]]; then
+    printf '%s\n' 'Usage: bash scripts/warehouse.sh {verify|verify-analytics}' >&2
     exit 2
 fi
+gate=warehouse
+if [[ "$1" == verify-analytics ]]; then gate=analytics; fi
 umask 077
 script_path="${BASH_SOURCE[0]}"
 [[ "$script_path" == */* ]] || script_path="./$script_path"
 repo="$(cd -- "${script_path%/*}/.." && pwd -P)"
 run="$(date -u +%Y%m%dt%H%M%Sz)-$(od -An -N4 -tx1 /dev/urandom | tr -d ' \n')"
-project="water-warehouse-$run"
-report="$repo/artifacts/warehouse/$project"
-mkdir -p -- "$repo/artifacts/warehouse"
+project="water-$gate-$run"
+report="$repo/artifacts/$gate/$project"
+mkdir -p -- "$repo/artifacts/$gate"
 mkdir -- "$report"
-printf 'Private evidence directory artifacts/warehouse/%s\n' "$project"
+printf 'Private evidence directory artifacts/%s/%s\n' "$gate" "$project"
 phase=prerequisites
 scratch=""
 registered=0
@@ -54,10 +56,14 @@ cleanup() {
             timeout 20s docker rm -f "$project-check" >> "$report/cleanup.txt" 2>&1 || cleanup_status=failed
         fi
         timeout --kill-after=5s 45s "${compose[@]}" down --volumes >> "$report/cleanup.txt" 2>&1 || cleanup_status=failed
-        local containers volumes networks
+        local containers volumes networks workers
         containers="$(timeout 10s docker ps -aq --filter "label=com.docker.compose.project=$project")" || cleanup_status=failed
         volumes="$(timeout 10s docker volume ls -q --filter "label=com.docker.compose.project=$project")" || cleanup_status=failed
         networks="$(timeout 10s docker network ls -q --filter "label=com.docker.compose.project=$project")" || cleanup_status=failed
+        if [[ "$gate" == analytics ]]; then
+            workers="$(timeout 10s docker ps -aq --filter "label=water.validation.project=$project")" || cleanup_status=failed
+            containers="$containers$workers"
+        fi
         if [[ -n "$containers$volumes$networks" ]]; then cleanup_status=failed; fi
     fi
     if [[ "$scratch" == /tmp/water-warehouse.* && -d "$scratch" && ! -L "$scratch" && -O "$scratch" ]]; then
@@ -69,7 +75,10 @@ cleanup() {
         result=1
     fi
     printf '{"status":"%s","last_stage":"%s","cleanup":"%s"}\n' "$status" "$phase" "$cleanup_status" > "$report/report.json"
-    printf 'Warehouse gate %s at %s. Cleanup %s.\n' "$status" "$phase" "$cleanup_status"
+    if [[ "$gate" == analytics ]]; then
+        printf '{"elapsed_seconds":%s}\n' "$SECONDS" > "$report/elapsed.json"
+    fi
+    printf '%s gate %s at %s. Cleanup %s.\n' "${gate^}" "$status" "$phase" "$cleanup_status"
     exit "$result"
 }
 trap cleanup EXIT
@@ -102,9 +111,33 @@ printf 'POSTGRES_PASSWORD=%s\nWATER_OWNER_PASSWORD=%s\nWATER_INGEST_PASSWORD=%s\
 printf 'postgres:5432:*:water_owner:%s\npostgres:5432:*:water_ingest:%s\npostgres:5432:*:water_analyst:%s\n' \
     "$owner" "$ingest" "$analyst" > "$scratch/pgpass"
 unset admin owner ingest analyst
+cpus=0.75
+memory=256m
+gate_script=scripts/warehouse_gate.py
+gate_timeout=180s
+persistence_timeout=35s
+extra_mounts=()
+if [[ "$gate" == analytics ]]; then
+    gate_script=scripts/analytics_gate.py
+    cpus=1
+    memory=768m
+    gate_timeout=600s
+    persistence_timeout=45s
+    for role in freeze dbt publish reader; do
+        secret="$(password)"
+        printf 'WATER_%s_PASSWORD=%s\n' "${role^^}" "$secret" >> "$WATER_ROLE_ENV"
+        printf 'postgres:5432:*:water_%s:%s\n' "$role" "$secret" >> "$scratch/pgpass"
+        if [[ "$role" == dbt ]]; then printf 'DBT_ENV_SECRET_WATER_DBT=%s\n' "$secret" > "$scratch/dbt.env"; fi
+    done
+    unset secret
+    extra_mounts=(--env-file "$scratch/dbt.env"
+        --mount "type=bind,src=$repo/scripts/analytics_gate.py,dst=/repo/scripts/analytics_gate.py,readonly"
+        --mount "type=bind,src=$repo/analytics,dst=/repo/analytics,readonly"
+        --mount "type=bind,src=$report,dst=/evidence")
+fi
 compose=(docker compose --project-name "$project" --env-file "$WATER_ROLE_ENV" -f "$repo/warehouse/local/compose.yaml")
 common=(docker run --rm --pull never --platform linux/amd64 --init --read-only --cap-drop ALL
-    --security-opt no-new-privileges --cpus 0.75 --memory 256m --pids-limit 64
+    --security-opt no-new-privileges --cpus "$cpus" --memory "$memory" --pids-limit 64
     --tmpfs /tmp:rw,nosuid,nodev,size=32m --user "$(id -u):$(id -g)"
     --workdir /repo --env PYTHONPATH=/repo/src:/repo/tests/unit --env PGPASSFILE=/work/pgpass
     --env WATER_DB_HOST=postgres --env PSYCOPG_IMPL=binary
@@ -116,22 +149,40 @@ common=(docker run --rm --pull never --platform linux/amd64 --init --read-only -
     --mount "type=bind,src=$repo/warehouse/migrations,dst=/repo/warehouse/migrations,readonly"
     --mount "type=bind,src=$repo/artifacts/acquisition/20261203T104331Z-4b57f589f8f6.tar.gz,dst=/archives/20261203T104331Z-4b57f589f8f6.tar.gz,readonly"
     --mount "type=bind,src=$repo/artifacts/acquisition/20261203T105152Z-98ffcaaa6c25.tar.gz,dst=/archives/20261203T105152Z-98ffcaaa6c25.tar.gz,readonly"
+    "${extra_mounts[@]}"
     --label "water.validation.project=$project" --name "$project-check"
     --entrypoint /opt/airflow/gate-venv/bin/python)
 
 phase=artifact_and_runtime_preflight
-timeout --kill-after=5s 30s "${common[@]}" --network none "$app_image" -B scripts/warehouse_gate.py preflight > "$report/preflight.ndjson"
+timeout --kill-after=5s 30s "${common[@]}" --network none "$app_image" -B "$gate_script" preflight > "$report/preflight.ndjson"
 phase=database_start
 registered=1
 timeout --kill-after=5s 85s "${compose[@]}" up -d --pull never --wait --wait-timeout 70 postgres > "$scratch/compose-start.log" 2>&1
 before="$(timeout 10s "${compose[@]}" ps -q postgres)"
+if [[ "$gate" == analytics ]]; then
+    phase=analytical_roles
+    timeout 20s "${compose[@]}" exec -T postgres psql -X -U postgres -d postgres \
+        < "$repo/analytics/local/roles.sql" > "$report/role-setup.txt"
+    for database in water_warehouse water_synthetic; do
+        timeout 20s "${compose[@]}" exec -T postgres psql -X -U postgres -d "$database" \
+            < "$repo/analytics/local/database.sql" >> "$report/role-setup.txt"
+    done
+fi
 phase=postgresql_gate
-timeout --kill-after=10s 180s "${common[@]}" --network "${project}_default" "$app_image" -B scripts/warehouse_gate.py run > "$report/checks.ndjson"
+if ! timeout --kill-after=10s "$gate_timeout" "${common[@]}" --network "${project}_default" "$app_image" -B "$gate_script" run > "$report/checks.ndjson"; then
+    if [[ "$gate" == analytics ]] && grep -Fq '"step":"analytical_fingerprint_preparation"' "$report/checks.ndjson"; then
+        phase=persistence_fingerprint_preparation
+    fi
+    exit 1
+fi
 phase=database_recreate
 timeout --kill-after=5s 85s "${compose[@]}" up -d --pull never --force-recreate --wait --wait-timeout 70 postgres > "$scratch/compose-recreate.log" 2>&1
 after="$(timeout 10s "${compose[@]}" ps -q postgres)"
 [[ -n "$before" && -n "$after" && "$before" != "$after" ]]
 phase=persistence_check
-timeout --kill-after=5s 35s "${common[@]}" --network "${project}_default" "$app_image" -B scripts/warehouse_gate.py persistence > "$report/persistence.ndjson"
-cp -- "$scratch/fingerprints.json" "$report/database-fingerprints.json"
+timeout --kill-after=5s "$persistence_timeout" "${common[@]}" --network "${project}_default" "$app_image" -B "$gate_script" persistence > "$report/persistence.ndjson"
+# The analytical worker already writes its fingerprints to the private evidence mount.
+if [[ "$gate" == warehouse ]]; then
+    cp -- "$scratch/fingerprints.json" "$report/database-fingerprints.json"
+fi
 phase=complete

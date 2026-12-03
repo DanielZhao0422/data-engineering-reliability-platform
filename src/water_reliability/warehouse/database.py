@@ -34,7 +34,15 @@ class Database:
         return cls(host, int(port), name)
 
     def connect(self, role):
-        if role not in {"water_owner", "water_ingest", "water_analyst"}:
+        if role not in {
+            "water_owner",
+            "water_ingest",
+            "water_analyst",
+            "water_freeze",
+            "water_dbt",
+            "water_publish",
+            "water_reader",
+        }:
             raise WarehouseError("invalid_database_role")
         try:
             import psycopg
@@ -90,27 +98,29 @@ def pending_migrations(available, applied):
     return available[len(applied) :]
 
 
-def migrate(conn, folder):
+def migrate(conn, folder, *, schema="water_ops"):
+    if schema not in {"water_ops", "analytics_ops"}:
+        raise WarehouseError("invalid_migration_schema")
     available = migrations(folder)
     with conn.transaction():
         admit(conn)
-        conn.execute("CREATE SCHEMA IF NOT EXISTS water_ops")
-        conn.execute("""
-            CREATE TABLE IF NOT EXISTS water_ops.schema_migration (
+        conn.execute(f"CREATE SCHEMA IF NOT EXISTS {schema}")
+        conn.execute(f"""
+            CREATE TABLE IF NOT EXISTS {schema}.schema_migration (
                 version integer PRIMARY KEY CHECK (version > 0),
                 name text NOT NULL UNIQUE,
-                sha256 text NOT NULL CHECK (sha256 ~ '^[a-f0-9]{64}$'),
+                sha256 text NOT NULL CHECK (sha256 ~ '^[a-f0-9]{{64}}$'),
                 applied_at timestamptz NOT NULL DEFAULT clock_timestamp()
             )
         """)
         applied = conn.execute(
-            "SELECT version, name, sha256 FROM water_ops.schema_migration ORDER BY version"
+            f"SELECT version, name, sha256 FROM {schema}.schema_migration ORDER BY version"
         ).fetchall()
         pending = pending_migrations(available, applied)
         for m in pending:
             conn.execute(m.sql, prepare=False)
             conn.execute(
-                "INSERT INTO water_ops.schema_migration (version, name, sha256) VALUES (%s, %s, %s)",
+                f"INSERT INTO {schema}.schema_migration (version, name, sha256) VALUES (%s, %s, %s)",
                 (m.number, m.name, m.digest),
             )
     return [m.name for m in pending]

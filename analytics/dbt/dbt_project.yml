@@ -1,0 +1,13 @@
+name: water_analytics
+version: "1.0.0"
+config-version: 2
+profile: water_analytics
+model-paths: ["models"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+models:
+  water_analytics:
+    +materialized: table
+data_tests:
+  water_analytics:
+    +severity: error

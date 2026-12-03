@@ -27,13 +27,34 @@ docker() {
         [[ "$(printenv WATER_POSTGRES_IMAGE)" == "$postgres_reference" ]] || return 1
         grep -Fxq '    image: "${WATER_POSTGRES_IMAGE:?validated PostgreSQL image reference required}"' "$7"
     elif [[ "$1" == compose && " $* " == *' ps -q postgres '* ]]; then
+        if [[ "$recreate_success" == 1 && " $* " == *" water-analytics-"* ]]; then
+            if [[ -e "$case_dir/first-container" ]]; then
+                printf 'stub-postgres-recreated\n'
+                return
+            fi
+            touch -- "$case_dir/first-container"
+        fi
         printf 'stub-postgres\n'
+    elif [[ "$1" == run && " $* " == *' scripts/analytics_gate.py run '* ]]; then
+        if [[ "$fingerprint_failure" == 1 ]]; then
+            printf '%s\n' '{"status":"failed","step":"analytical_fingerprint_preparation"}'
+            return 1
+        fi
+        local evidence_mount
+        for evidence_mount in "$@"; do
+            if [[ "$evidence_mount" == type=bind,src=*,dst=/evidence ]]; then
+                evidence_mount="${evidence_mount#type=bind,src=}"
+                printf '{}\n' > "${evidence_mount%,dst=/evidence}/analytical-fingerprints.json"
+            fi
+        done
     fi
 }
 
 prepare_case() {
     case_dir="$test_root/$1"
     missing_image=""
+    recreate_success=0
+    fingerprint_failure=0
     mkdir -p -- "$case_dir/scripts" "$case_dir/warehouse/local" "$case_dir/artifacts/acquisition"
     cp -- "$repo/scripts/warehouse.sh" "$case_dir/scripts/"
     cp -- "$repo/warehouse/local/compose.yaml" "$case_dir/warehouse/local/"
@@ -45,10 +66,10 @@ run_gate() {
     local status=0
     # Capture the runner's status without suppressing its errexit inside the subshell.
     set +e
-    (source "$case_dir/scripts/warehouse.sh" verify) > "$case_dir/output" 2>&1
+    (source "$case_dir/scripts/warehouse.sh" "${2:-verify}") > "$case_dir/output" 2>&1
     status=$?
     set -e
-    reports=("$case_dir"/artifacts/warehouse/*)
+    reports=("$case_dir"/artifacts/"${3:-warehouse}"/*)
     [[ "$status" == "$1" && "${#reports[@]}" == 1 ]] || { cat "$case_dir/output"; return 1; }
     evidence="${reports[0]}"
 }
@@ -88,3 +109,30 @@ grep -Fxq "$postgres_reference ${postgres_reference##*@} linux/amd64" "$evidence
 grep -Fxq "$python_reference $python_reference linux/amd64" "$evidence/images.txt"
 grep -Fq -- "--network none $python_reference -B scripts/warehouse_gate.py preflight" "$case_dir/docker-calls"
 printf '9 warehouse prerequisite cases passed (Docker stub).\n'
+
+prepare_case analytics
+mkdir -p -- "$case_dir/analytics/local"
+cp -- "$repo/analytics/local/"*.sql "$case_dir/analytics/local/"
+run_gate 1 verify-analytics analytics
+grep -Fxq '{"status":"failed","last_stage":"database_recreate","cleanup":"passed"}' "$evidence/report.json"
+grep -Fxq "$postgres_reference ${postgres_reference##*@} linux/amd64" "$evidence/images.txt"
+grep -Fq -- "--network none $python_reference -B scripts/analytics_gate.py preflight" "$case_dir/docker-calls"
+grep -Fq -- 'exec -T postgres psql -X -U postgres -d water_synthetic' "$case_dir/docker-calls"
+grep -Fq -- "--label water.validation.project=${evidence##*/}" "$case_dir/docker-calls"
+printf '1 analytics runner prerequisite case passed (Docker stub).\n'
+
+prepare_case analytics-fingerprint-failure
+mkdir -p -- "$case_dir/analytics/local"
+cp -- "$repo/analytics/local/"*.sql "$case_dir/analytics/local/"
+fingerprint_failure=1
+run_gate 1 verify-analytics analytics
+grep -Fxq '{"status":"failed","last_stage":"persistence_fingerprint_preparation","cleanup":"passed"}' "$evidence/report.json"
+
+prepare_case analytics-fingerprint-success
+mkdir -p -- "$case_dir/analytics/local"
+cp -- "$repo/analytics/local/"*.sql "$case_dir/analytics/local/"
+recreate_success=1
+run_gate 0 verify-analytics analytics
+grep -Fxq '{"status":"passed","last_stage":"complete","cleanup":"passed"}' "$evidence/report.json"
+[[ -f "$evidence/analytical-fingerprints.json" && -f "$evidence/persistence.ndjson" ]]
+printf '2 analytics fingerprint routing cases passed (Docker stub).\n'

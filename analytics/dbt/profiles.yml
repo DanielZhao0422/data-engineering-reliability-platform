@@ -1,0 +1,15 @@
+water_analytics:
+  target: candidate
+  outputs:
+    candidate:
+      type: postgres
+      host: "{{ env_var('WATER_DB_HOST', 'localhost') }}"
+      port: "{{ env_var('WATER_DB_PORT', '5432') | int }}"
+      dbname: "{{ env_var('WATER_DB_NAME', 'water_warehouse') }}"
+      user: water_dbt
+      password: "{{ env_var('DBT_ENV_SECRET_WATER_DBT') }}"
+      schema: "{{ env_var('WATER_DBT_OUTPUT_SCHEMA') }}"
+      threads: 1
+      connect_timeout: 5
+      retries: 0
+      search_path: pg_catalog

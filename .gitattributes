@@ -4,3 +4,5 @@ tests/warehouse_prerequisites.sh text eol=lf
 warehouse/local/*.sh text eol=lf
 warehouse/local/*.sql text eol=lf
 warehouse/migrations/*.sql text eol=lf
+analytics/local/*.sql text eol=lf
+analytics/migrations/*.sql text eol=lf

@@ -1,6 +1,8 @@
 # Phase 5 analytical transformation and publication handoff
 
-Phase 4 delivered and verified the PostgreSQL source relations below. Phase 5 will build the project dbt models and publication mechanism when the owner scopes the work. The separate Phase 2C compatibility experiment supplies synthetic precedent. The accepted warehouse run supplies the archived pilot and controlled reconciliation evidence. [Warehouse evidence](warehouse-verification.md) · [Approved publication architecture](local-architecture.md#dbt-and-atomic-analytical-publication)
+This document records the accepted Phase 4 input contract and original Phase 5 design handoff. The implementation and verified operating details are current in [the analytical lifecycle](analytics.md) and [the Phase 5C audit](analytics-verification.md). Airflow integration uses the [Phase 6 handoff](orchestration-handoff.md).
+
+Phase 4 delivered and verified the PostgreSQL source relations below. This handoff records the accepted input contract and publication design used by the [Phase 5 implementation](analytics.md). The separate Phase 2C compatibility experiment supplies synthetic precedent. The accepted warehouse run supplies the archived pilot and controlled reconciliation evidence. [Warehouse evidence](warehouse-verification.md) · [Approved publication architecture](local-architecture.md#dbt-and-atomic-analytical-publication)
 
 ## Freeze inputs from the implemented warehouse
 

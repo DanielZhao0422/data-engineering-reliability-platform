@@ -1,0 +1,56 @@
+version: 2
+models:
+  - name: series_catalog
+    description: One series per approved roster and source for station context.
+    columns:
+      - name: series_id
+        data_tests: [not_null, unique]
+      - name: location_id
+        data_tests: [not_null]
+      - name: unit
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['ft^3/s']
+  - name: discharge_daily
+    description: One source/series/UTC day over the clipped candidate interval; includes unqueried days.
+    columns:
+      - name: day_utc
+        data_tests: [not_null]
+      - name: series_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('series_catalog')
+                field: series_id
+  - name: series_freshness
+    description: One source/series at the candidate evaluation time with distinct source, storage and checkpoint clocks.
+    columns:
+      - name: as_of
+        data_tests: [not_null]
+  - name: revision_events
+    description: One source/series/observation instant/version with previous business content and transition classifications.
+    columns:
+      - name: transition
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['initial', 'revision', 'withdrawal', 'reappearance']
+  - name: load_reliability
+    description: One UTC day of captured operational evidence, with distinct receipt and attempt denominators.
+    columns:
+      - name: day_utc
+        data_tests: [not_null, unique]
+exposures:
+  - name: reviewed_release_export
+    type: application
+    maturity: low
+    description: Proposed static portfolio export from one approved analytical release ID.
+    owner:
+      name: Project owner
+    depends_on:
+      - ref('series_catalog')
+      - ref('discharge_daily')
+      - ref('series_freshness')
+      - ref('revision_events')
+      - ref('load_reliability')
