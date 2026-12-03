@@ -51,19 +51,21 @@ class ConfigurationTests(unittest.TestCase):
     def test_safe_default(self):
         config = load_settings(CONFIG)
         self.assertEqual(config.runtime.environment, "offline")
-        self.assertEqual(config.source.series_ids, ())
-        self.assertIsNone(config.cloud.project_id)
+        self.assertEqual(len(config.source.series_ids), 10)
+        self.assertEqual(config.source.series_ids[0], "45679625c808404186ccc40c5272725b")
+        self.assertEqual(config.source.series_ids[-1], "40e8147ea7834c4fbe67005ba7024d6d")
         self.assertEqual(config.acquisition.overlap_hours, 3)
 
     def test_invalid_configuration(self):
         baseline = CONFIG.read_text(encoding="utf-8")
+        first, second, *_ = load_settings(CONFIG).source.series_ids
         for old, new in (
             ('"offline"', '"cloud"'),
             ('"https://api.waterdata.usgs.gov', '"http://api.waterdata.usgs.gov'),
             ("page_size = 100", "page_size = true"),
             ("max_requests = 40", "max_requests = 41"),
             ("max_retries = 1", "max_retries = 2"),
-            ("series_ids = []", 'series_ids = ["s", "s"]'),
+            (f'"{first}"', f'"{second}"'),
             ("connect_timeout_seconds = 5", "unexpected = 5"),
         ):
             with self.subTest(new=new), tempfile.TemporaryDirectory() as directory:
@@ -73,17 +75,13 @@ class ConfigurationTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     load_settings(path)
 
-    def test_explicit_cloud_settings(self):
-        config = CONFIG.read_text(encoding="utf-8").replace('"offline"', '"cloud"')
-        config = config.replace("series_ids = []", 'series_ids = ["synthetic-series"]')
+    def test_legacy_cloud_settings_are_rejected(self):
+        config = CONFIG.read_text(encoding="utf-8")
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "cloud.toml"
-            path.write_text(
-                config + 'project_id = "synthetic-project"\nraw_bucket = "synthetic-bucket"\n'
-                'warehouse_dataset = "synthetic_dataset"\n',
-                encoding="utf-8",
-            )
-            self.assertEqual(load_settings(path).source.series_ids, ("synthetic-series",))
+            path.write_text(config + '\n[cloud]\nregion = "us-central1"\n', encoding="utf-8")
+            with self.assertRaises(ValueError):
+                load_settings(path)
 
 
 class TimeAndIdentityTests(unittest.TestCase):

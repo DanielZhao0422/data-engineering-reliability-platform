@@ -1,4 +1,4 @@
-"""Pure request validation and accounting for future continuous acquisition."""
+"""Pure request validation and execution budget accounting."""
 
 import re
 from dataclasses import dataclass, field
@@ -95,6 +95,14 @@ class RequestBudget:
     @property
     def bytes_remaining(self) -> int:
         return self.max_bytes - self._downloaded
+
+    @property
+    def attempts(self) -> int:
+        return self._requests
+
+    @property
+    def downloaded_bytes(self) -> int:
+        return self._downloaded
 
     def reserve_attempt(self) -> None:
         if self._requests >= self.max_requests or not self.bytes_remaining:

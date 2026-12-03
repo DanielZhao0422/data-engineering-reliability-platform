@@ -2,11 +2,13 @@
 
 **Decision, 2026-12-03.** Use Python 3.12, PostgreSQL 17, dbt Core with dbt-postgres, and Apache Airflow with LocalExecutor on Docker Compose. Keep raw responses on a Linux filesystem. Use GitHub Actions for bounded repository verification and GitHub Pages for a reviewed static portfolio when authorized. Phase 2A at `fdf495b` is the offline baseline, and [Phase 2C](local-compatibility.md) verified the synthetic local stack. The pilot integrations, operational schedules and publication are proposed.
 
+Phase 3 closed with an audited ten-series roster and two-series live pilot. The [standalone acquisition and replay interface](source-acquisition.md) produced two eligible batches for the [Phase 4 PostgreSQL loader](warehouse-handoff.md). Durable quota coordination and PostgreSQL integration are pending.
+
 The engineering question is how an automated data platform can maintain correct, current and trustworthy analytical datasets when external observations arrive continuously, undergo historical revisions, or become temporarily unavailable.
 
 ## Source and workflow
 
-The [Phase 1A source contract](../research/source-feasibility/source-contract.md) and [source acceptance](../research/source-feasibility/source-acceptance.md) govern. Retain USGS Water Data OGC API v1 and ten primary instantaneous discharge series in western Washington. Fix the roster version and UTC cutoff for the 90-day bootstrap. Target hourly acquisition with three hours of overlap, daily recent-history reconciliation, and one older UTC day per series per day on a rotation across the remaining pilot horizon. Prioritize overdue checks and corroborated revision notices. Keep longer history backfills explicit. The roster is pending, cadence varies, and sustained quota from the intended egress is unverified.
+The [Phase 1A source contract](../research/source-feasibility/source-contract.md) and [source acceptance](../research/source-feasibility/source-acceptance.md) govern. Retain USGS Water Data OGC API v1 and ten primary instantaneous discharge series in western Washington. Fix the roster version and UTC cutoff for the 90-day bootstrap. Target hourly acquisition with three hours of overlap, daily recent-history reconciliation, and one older UTC day per series per day on a rotation across the remaining pilot horizon. Prioritize overdue checks and corroborated revision notices. Keep longer history backfills explicit. The tested roster windows showed 15-minute cadence. Continuous coverage and sustained quota from the intended egress are unverified.
 
 ```mermaid
 flowchart LR

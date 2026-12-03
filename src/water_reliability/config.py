@@ -46,31 +46,21 @@ class RuntimeSettings:
 
 
 @dataclass(frozen=True)
-class CloudSettings:
-    region: str
-    project_id: str | None = None
-    raw_bucket: str | None = None
-    warehouse_dataset: str | None = None
-
-
-@dataclass(frozen=True)
 class Settings:
     source: SourceSettings
     acquisition: AcquisitionSettings
     runtime: RuntimeSettings
-    cloud: CloudSettings
 
 
 def load_settings(path: Path) -> Settings:
     with path.open("rb") as handle:
         config = tomllib.load(handle)
-    if config.keys() != {"source", "acquisition", "runtime", "cloud"}:
-        raise ValueError("expected source, acquisition, runtime and cloud settings")
+    if config.keys() != {"source", "acquisition", "runtime"}:
+        raise ValueError("expected source, acquisition and runtime settings")
     try:
         source = SourceSettings(**config["source"])
         acquisition = AcquisitionSettings(**config["acquisition"])
         runtime = RuntimeSettings(**config["runtime"])
-        cloud = CloudSettings(**config["cloud"])
     except TypeError as error:
         raise ValueError("missing, unexpected or invalid configuration keys") from error
 
@@ -81,9 +71,16 @@ def load_settings(path: Path) -> Settings:
     for identifier in (source.parameter_code, source.statistic_id):
         if not isinstance(identifier, str) or not re.fullmatch(r"[0-9]{5}", identifier):
             raise ValueError("parameter and statistic codes require five digits")
+    if (source.parameter_code, source.statistic_id) != ("00060", "00011"):
+        raise ValueError("pilot source must be instantaneous discharge")
     ids = source.series_ids
-    if not isinstance(ids, list) or any(
-        not isinstance(item, str) or not re.fullmatch(r"[A-Za-z0-9_-]+", item) for item in ids
+    if (
+        not isinstance(ids, list)
+        or len(ids) > 10
+        or any(
+            not isinstance(item, str) or not re.fullmatch(r"[A-Za-z0-9_-]{1,80}", item)
+            for item in ids
+        )
     ):
         raise ValueError("invalid source series roster")
     if len(ids) != len(set(ids)):
@@ -105,27 +102,19 @@ def load_settings(path: Path) -> Settings:
     ):
         raise ValueError("request, retry or timeout setting exceeds foundation limit")
 
-    if runtime.environment not in ("offline", "cloud") or runtime.log_level not in (
+    if (
+        acquisition.bootstrap_days > 90
+        or acquisition.overlap_hours > 3
+        or acquisition.poll_interval_minutes > 60
+        or acquisition.recent_reconciliation_days >= acquisition.bootstrap_days
+        or acquisition.older_reconciliation_days_per_run > 1
+    ):
+        raise ValueError("planning settings exceed the pilot scope")
+    if runtime.environment != "offline" or runtime.log_level not in (
         "DEBUG",
         "INFO",
         "WARNING",
         "ERROR",
     ):
         raise ValueError("invalid runtime environment or logging level")
-    if cloud.region != "us-central1":
-        raise ValueError("expected us-central1")
-    for name in ("project_id", "raw_bucket", "warehouse_dataset"):
-        value = getattr(cloud, name)
-        if value is None and runtime.environment == "offline":
-            continue
-        if not isinstance(value, str) or not re.fullmatch(r"[A-Za-z0-9_.-]+", value):
-            raise ValueError(f"invalid or missing cloud setting {name}")
-    if runtime.environment == "cloud" and not ids:
-        raise ValueError("cloud settings require an explicit series roster")
-
-    return Settings(
-        replace(source, series_ids=tuple(ids)),
-        acquisition,
-        runtime,
-        cloud,
-    )
+    return Settings(replace(source, series_ids=tuple(ids)), acquisition, runtime)

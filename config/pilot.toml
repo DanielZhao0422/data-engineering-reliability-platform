@@ -4,8 +4,20 @@ endpoint = "https://api.waterdata.usgs.gov/ogcapi/v1"
 geography = "Western Washington"
 parameter_code = "00060"
 statistic_id = "00011"
-# Populate in the separately scoped roster assignment.
-series_ids = []
+# Audited roster: 20261203T104331Z-4b57f589f8f6 (western-wa-discharge-roster-v1).
+# roster-evidence.json SHA-256: ca0f7f96c7cc742b92c918c547c71e601f086db77e3fbd210e9dabbae625acce
+series_ids = [
+    "45679625c808404186ccc40c5272725b", # USGS-12113000
+    "cb4b2f6c17dd434c8f88b0cf7e998e77", # USGS-12010000
+    "166cb6575b73476fbd9cf030afb65865", # USGS-12027500
+    "12c7f2127950444fa8c1d0b509426564", # USGS-12035000
+    "b56856d31f7d4aa9a7d1de80ef163be9", # USGS-12061500
+    "f61b9e73db514d56aa4242b19ed29424", # USGS-12101500
+    "4a31c21acbd04ab18f81fc00fa61cea1", # USGS-12119000
+    "d8aeb083a78448df94a397cb4b387cd8", # USGS-12167000
+    "9f2fb2ec2de44399a2312b103e8f204b", # USGS-12200500
+    "40e8147ea7834c4fbe67005ba7024d6d", # USGS-12213100
+]
 
 [acquisition]
 bootstrap_days = 90
@@ -24,6 +36,3 @@ max_retries = 1
 [runtime]
 environment = "offline"
 log_level = "INFO"
-
-[cloud]
-region = "us-central1"
