@@ -4,13 +4,14 @@
 
 The Environmental Data Engineering & Reliability Platform is the third project in a professional portfolio for Canadian data engineering, analytics engineering, data analytics, business intelligence, and data science internships and co-ops. Its objective is to repeatedly deliver correct, timely, trustworthy analytical data through source changes, reruns, and operational failures. Demonstrate routine operation and recovery with reproducible evidence. Prioritize architectural coherence, correctness, reliability, reproducibility, maintainability, and security.
 
-USGS water data and the hybrid Google Cloud architecture are accepted for implementation planning. See the source acceptance and architecture documents under `research/`. Cloud compatibility, sustained source quota and operating costs require deployment verification.
+USGS water data is accepted for implementation planning under the source contract in `research/source-feasibility/`. Phase 2B selects the [zero-cost local architecture](docs/local-architecture.md). Local infrastructure compatibility and sustained source quota require verification. The Phase 1B Google Cloud architecture and cost model are historical evidence, and Phase 2B supersedes all prior cloud deployment and spending authorizations.
 
 ## Phase Scope and Authorization
 
 - Work within this project directory. Leave neighboring projects and their research artifacts untouched. Follow the current phase's scope and acceptance criteria, then stop until the owner explicitly scopes the next phase.
 - Document the rationale, alternatives, implications, and risks before making a major architectural change. Justify each technology or dependency by its contribution to the system. Resume keywords alone are insufficient.
-- Obtain explicit owner authorization before creating cloud resources, incurring charges, or pushing or publishing repository contents.
+- Require zero out-of-pocket development costs and zero required recurring service fees. Use no paid accounts, trials requiring payment information, subscriptions, promotional credits, automatic conversion to paid services or infrastructure requiring payment to preserve the public portfolio. Verify free-use eligibility, limits and terms before relying on personal, educational or hosted services.
+- Cloud operations and expenditure are outside the approved local architecture. Obtain separate explicit owner authorization for system setup and before creating a GitHub remote, pushing, or publishing repository contents.
 - Keep documentation aligned with implementation. Identify what is proposed, implemented, and verified.
 
 ## Source Contracts and Provenance
@@ -53,11 +54,10 @@ Preserve provenance and acquisition metadata, including appropriate checksums or
 - Verify relevant failure and recovery cases such as partial downloads, interrupted writes, failed transformations, retries, repeated ingestion, failed checkpoint transitions, backfill correctness, and freshness violations. Assert actual records, checkpoint state, and publication outcomes after failure and recovery.
 - Compare incremental results with a trusted full rebuild when the architecture supports it. Measure system behavior with observable outcomes and identify synthetic failures as controlled tests. Report benchmark results, test counts, performance improvements, reliability statistics, and deployment achievements only as supported by recorded evidence.
 
-## Cloud Infrastructure and Security
+## Local Infrastructure and Security
 
-- Apply least privilege. Use environment variables or managed secret mechanisms as appropriate. Never commit API credentials, access tokens, passwords, private keys, cloud service-account credentials, sensitive environment files, or restricted source data.
-- Document infrastructure prerequisites, configuration, deployment boundaries, estimated operating costs, and cleanup procedures. Treat budget alerts as notifications. Enforce any authorized spending limit through applicable controls and operating procedures.
-- Label execution accurately as local, simulated, temporary cloud execution, or continuously deployed. Obtain explicit owner authorization before provisioning, including any paid infrastructure.
+- Apply least privilege, separate warehouse and orchestrator roles, and use private interfaces and owner-controlled secrets. Never commit API credentials, tokens, passwords, private keys, sensitive environment files, operational databases or restricted source data.
+- Document runtime prerequisites, configuration, deployment boundaries, disk and resource usage, backup, restore and cleanup. Keep local compute private and review authorized static exports before publication. Label execution accurately as local, synthetic, hosted CI or static publication.
 
 ## Reproducible Development and Review
 
@@ -72,7 +72,7 @@ Preserve provenance and acquisition metadata, including appropriate checksums or
 - The application package is `src/water_reliability/`. Use Python 3.12 with the project-local environment and pinned development tools described in `README.md`. Keep machine-local settings separate from `config/pilot.toml`.
 - Run `python -B scripts/check_offline.py` from the repository root for application and research tests. Use `--ci` in a clean Git checkout without the retained request logs. Run `python -m ruff check src tests scripts` and `python -m ruff format --check src tests scripts` after installing the pinned tools.
 - Keep the original feasibility utilities and evidence reproducible. Keep raw responses, local logs and external runs outside the Git index. Document any distinction between checks executed on the available interpreter and checks executed on the supported target.
-- Follow `docs/cloud-compatibility.md` only under separate owner authorization for cloud access, resource creation and spend. The local test suite requires no cloud account or live source access.
+- Follow [the local compatibility specification](docs/local-compatibility.md) after separately authorized owner setup. The offline test suite requires no infrastructure or live source access.
 
 ## Evidence and Assignment Reporting
 

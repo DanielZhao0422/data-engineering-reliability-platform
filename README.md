@@ -1,23 +1,22 @@
 # Environmental Data Engineering & Reliability Platform
 
-*An incremental cloud data platform for water monitoring and analytical reliability*
+*An Automated Incremental Data Platform for Water Monitoring and Analytical Reliability*
 
 USGS updates river observations as measurements arrive, source systems refresh records and historical data changes. This project asks how an automated platform can deliver accurate, current and trustworthy analytical data through revisions, repeated runs and operational failures.
 
-**Status:** The offline foundation has been verified on Windows with Anaconda Python 3.12.16. Source feasibility is accepted for planning. GitHub Actions, Linux compatibility and the synthetic cloud test are pending. Sustained API quota and operating costs remain deployment gates.
+**Status:** The offline foundation has been verified on Windows with Anaconda Python 3.12.16. Source feasibility is accepted for planning. Phase 2B selected a zero-cost local architecture. Linux, GitHub Actions, local infrastructure and sustained source quota still require verification.
 
 ## Pilot and architecture
 
 The planned pilot covers ten primary instantaneous discharge series in western Washington through USGS Water Data OGC API v1. It uses a 90-day historical bootstrap, hourly polling with a three-hour overlap, daily recent-history reconciliation and a rotating older-day recheck. Sustained scheduling requires an owner-managed USGS key and verified quota. The shipped roster is empty pending the source roster assignment.
 
-Develop locally on Windows with Python 3.12. The approved cloud design targets `us-central1`. An acquisition job will store immutable USGS pages and manifests in GCS. BigQuery will reconcile observations and revision history, and dbt Core will build and test analytical products. A separate publication checkpoint will protect the latest validated release. Cloud Run Jobs, Cloud Workflows and Cloud Scheduler will run the pipeline. Terraform, Artifact Registry, IAM, Secret Manager and Cloud Logging/Monitoring support the design. GitHub Actions is for repository checks and future controlled delivery. The full assessment is retained locally at `research/architecture/architecture-assessment.md`.
+The proposed runtime uses Python 3.12, immutable local filesystem storage, PostgreSQL, dbt Core with dbt-postgres, and Airflow LocalExecutor on Docker Compose. PostgreSQL will reconcile observations and history and atomically promote validated marts through a publication checkpoint. The host must be available for scheduled ingestion. GitHub Actions is planned for repository verification, and an owner-approved static GitHub Pages case study would stay accessible while the host is offline. [Architecture](docs/local-architecture.md) · [Runtime and licensing](docs/local-infrastructure.md)
 
 ## Local development
 
-Use native PowerShell from the repository root. Run the first three commands for initial setup only. The Windows setup resolved Anaconda Python 3.12.16 in `.conda`.
+Use native PowerShell from the repository root. The existing Windows setup uses Anaconda Python 3.12.16 in `.conda`. Run the two installation commands only when preparing that environment. For a fresh setup, use a Python 3.12 standard virtual environment and substitute its interpreter in the commands below.
 
 ```powershell
-& "$env:USERPROFILE\miniconda3\Scripts\conda.exe" create --prefix "$PWD\.conda" python=3.12 pip --yes
 & .\.conda\python.exe -m pip install -r requirements-dev.txt
 & .\.conda\python.exe -m pip install --no-build-isolation --no-deps -e .
 & .\.conda\python.exe -VV
@@ -38,7 +37,7 @@ Phase 2A verification on Windows passed 30 full-suite tests, 29 CI-mode tests, `
 | `config/pilot.toml` | Non-secret pilot defaults for offline development |
 | `tests/`, `scripts/check_offline.py` | Synthetic fixtures, unit tests and the offline test runner |
 | `research/` | Source validation utilities and offline regressions, with research reports and evidence retained locally |
-| `warehouse/compatibility/`, `docs/` | Scratch SQL, development instructions and future cloud test plan |
+| `warehouse/compatibility/`, `docs/` | Historical BigQuery scratch SQL, development instructions and active local plans |
 | `.github/workflows/offline.yml` | Prepared Python 3.12 checks for Windows and Linux |
 
-Next is the separately authorized synthetic cloud compatibility test, followed by roster validation, raw acquisition, warehouse reconciliation, dbt marts, and orchestration and recovery. A publication demonstration follows operational verification. The full roadmap is retained locally at `research/architecture/security-and-roadmap.md`. [Cloud test plan](docs/cloud-compatibility.md)
+Next is owner-approved runtime setup followed by a separately scoped synthetic local compatibility test. Roster validation, raw acquisition, PostgreSQL reconciliation, dbt marts, orchestration and recovery follow in gated assignments. Publication requires separate approval after operational verification. [Compatibility gate](docs/local-compatibility.md) · [Roadmap and deviations](docs/implementation-roadmap.md)

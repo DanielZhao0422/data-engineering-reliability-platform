@@ -1,6 +1,6 @@
-# Cloud compatibility test plan
+# Superseded cloud compatibility test plan
 
-Status **prepared, unexecuted**. This one-off gate uses two synthetic NDJSON rows. Run it after the owner and supervising conversation approve the dedicated project, billing context, limits and spending. Target `us-central1` for the bucket, dataset, job and image repository. Stop before deploying any recurring resources. This test does not need USGS credentials.
+**Historical and unexecuted.** Phase 2B superseded this plan and all prior cloud and spending authorizations. The procedure below records the original planning decision. Follow the [local compatibility gate](local-compatibility.md) and [active roadmap](implementation-roadmap.md).
 
 The scratch SQL and fixtures are ready. After authorization and before deployment, confirm the exact scratch project and operator access, choose Cloud Shell or an approved local operator path, and select the reviewed Linux Python 3.12 image digest and build route. The minimal runtime probe still needs to be prepared and reviewed in Phase 2B. Confirm the BigQuery client can submit the script with the proposed billing guard before running chargeable experiments.
 
