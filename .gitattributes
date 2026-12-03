@@ -1,1 +1,6 @@
 scripts/acquisition.sh text eol=lf
+scripts/warehouse.sh text eol=lf
+tests/warehouse_prerequisites.sh text eol=lf
+warehouse/local/*.sh text eol=lf
+warehouse/local/*.sql text eol=lf
+warehouse/migrations/*.sql text eol=lf

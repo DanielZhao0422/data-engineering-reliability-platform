@@ -2,7 +2,7 @@
 
 **Decision, 2026-12-03.** Use Python 3.12, PostgreSQL 17, dbt Core with dbt-postgres, and Apache Airflow with LocalExecutor on Docker Compose. Keep raw responses on a Linux filesystem. Use GitHub Actions for bounded repository verification and GitHub Pages for a reviewed static portfolio when authorized. Phase 2A at `fdf495b` is the offline baseline, and [Phase 2C](local-compatibility.md) verified the synthetic local stack. The pilot integrations, operational schedules and publication are proposed.
 
-Phase 3 closed with an audited ten-series roster and two-series live pilot. The [standalone acquisition and replay interface](source-acquisition.md) produced two eligible batches for the [Phase 4 PostgreSQL loader](warehouse-handoff.md). Durable quota coordination and PostgreSQL integration are pending.
+Phase 3 closed with an audited ten-series roster and two-series live pilot. The [standalone acquisition and replay interface](source-acquisition.md) produced both batches used by the [accepted Phase 4 PostgreSQL loader](warehouse.md) during its Linux verification. The loader implements warehouse apply and coverage. Durable acquisition quota coordination remains future operational work. [Linux evidence](warehouse-verification.md)
 
 The engineering question is how an automated data platform can maintain correct, current and trustworthy analytical datasets when external observations arrive continuously, undergo historical revisions, or become temporarily unavailable.
 
@@ -74,6 +74,8 @@ Start with unpartitioned tables. The observed 15-minute spacing extrapolates to 
 - Use `READ COMMITTED` for short serialized writes with explicitly locked control rows and assertions. Use one bounded transaction to freeze candidate input while holding admission. With this write discipline, committed inputs stay stable during the copy. Reader exports can use explicit release IDs or a multi-statement `REPEATABLE READ` transaction. [Locking](https://www.postgresql.org/docs/17/explicit-locking.html) · [Isolation](https://www.postgresql.org/docs/17/transaction-iso.html)
 
 ## dbt and atomic analytical publication
+
+The [Phase 5 handoff](analytics-handoff.md) maps the approved design below to the verified PostgreSQL relations and defines candidate inputs and promotion checks. Project dbt models and publication are proposed.
 
 Python and transactional SQL own source data, constraints, revisions and checkpoints. dbt Core owns analytical SQL, tests and docs with PostgreSQL sources, intermediate views only where reuse warrants them, and bounded table builds initially. Preserve series × UTC day sample statistics, per-series freshness and window coverage, and run/day reliability. Retain quality/status counts, the valid sample denominator, observed gaps and a nullable expected-slot measure until cadence is verified. The daily sample mean is a project-derived statistic. Separate application ingest freshness, source observation age and release age. Use dbt source/load freshness plus explicit roster, bounds, units, uniqueness, relationship and business-rule tests. dbt artifacts and model relationships supply analytical lineage. Keep runtime IDs and manifest references for source-to-output traceability.
 

@@ -1,0 +1,35 @@
+services:
+  postgres:
+    image: "${WATER_POSTGRES_IMAGE:?validated PostgreSQL image reference required}"
+    platform: linux/amd64
+    cpus: 0.75
+    mem_limit: 512m
+    pids_limit: 128
+    shm_size: 96m
+    env_file:
+      - ${WATER_ROLE_ENV:?private environment file required}
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_INITDB_ARGS: "--auth-host=scram-sha-256"
+      WATER_VALIDATION: "${WATER_VALIDATION:-0}"
+    command: ["postgres", "-c", "shared_buffers=96MB", "-c", "max_connections=24", "-c", "timezone=UTC", "-c", "log_min_error_statement=panic", "-c", "log_error_verbosity=terse"]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "water_warehouse"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    volumes:
+      - database:/var/lib/postgresql/data
+      - ./init.sh:/docker-entrypoint-initdb.d/10-water.sh:ro
+      - ./roles.sql:/opt/water-setup/roles.sql:ro
+      - ./database.sql:/opt/water-setup/database.sql:ro
+    logging:
+      options:
+        max-size: 2m
+        max-file: "2"
+
+volumes:
+  database:
+networks:
+  default:
+    internal: true

@@ -4,7 +4,7 @@
 
 USGS updates river observations as measurements arrive, source systems refresh records and historical data changes. This project asks how an automated platform can deliver accurate, current and trustworthy analytical data through revisions, repeated runs and operational failures.
 
-**Status** — Phase 3 is closed. The ten-series USGS roster and two-series live acquisition pilot passed evidence review. The pilot preserved six raw pages and replayed both eligible staging batches byte-for-byte. Phase 2C previously verified PostgreSQL, dbt and Airflow with synthetic input. The production PostgreSQL loader is scoped for Phase 4. [Compatibility results](docs/local-compatibility.md) · [Acquisition audit](docs/source-acquisition.md) · [Warehouse handoff](docs/warehouse-handoff.md)
+**Status** — Phase 4 is accepted. The PostgreSQL warehouse passed the pinned Linux gate with both retained USGS pilot batches and separate synthetic tests of reconciliation, recovery, and persistence. Phase 5 dbt transformations and atomic analytical publication await separate scoping. [Acquisition audit](docs/source-acquisition.md) · [Warehouse verification](docs/warehouse-verification.md) · [Phase 5 handoff](docs/analytics-handoff.md)
 
 ## Pilot and architecture
 
@@ -41,12 +41,13 @@ For the acquisition-only Linux checks, use `wsl -d Ubuntu -- bash scripts/acquis
 
 | Path | Contents |
 |---|---|
-| `src/water_reliability/` | Configuration, planning, bounded transport, raw manifests, normalization, replay and acquisition CLI |
+| `src/water_reliability/` | Configuration, planning, bounded transport, raw manifests, normalization, replay, acquisition CLI and PostgreSQL load/reconciliation |
 | `config/pilot.toml` | Non-secret pilot defaults for offline development |
 | `tests/`, `scripts/check_offline.py` | Synthetic fixtures, unit tests and the offline test runner |
 | `research/` | Source validation utilities and offline regressions, with research reports and evidence retained locally |
 | `compatibility/local/` | Synthetic Compose, PostgreSQL, dbt and Airflow harness and Linux dependency lock |
-| `warehouse/compatibility/`, `docs/` | Historical BigQuery scratch SQL, development instructions and active local plans |
+| `warehouse/migrations/`, `warehouse/local/` | PostgreSQL migrations, restricted roles and isolated PostgreSQL configuration |
+| `warehouse/compatibility/`, `docs/` | Historical BigQuery scratch SQL and engineering documentation |
 | `.github/workflows/offline.yml` | Prepared Python 3.12 checks for Windows and Linux |
 
-Next is the separately authorized PostgreSQL loader and reconciliation assignment. The dbt marts, orchestration and recovery follow in gated assignments. Publication requires separate approval after operational verification. [Roadmap and deviations](docs/implementation-roadmap.md)
+The verified bounded warehouse gate can be reproduced from ordinary PowerShell with the retained Phase 2C images and Phase 3 archives. It uses disposable validation databases. [Gate command and resource bounds](docs/warehouse.md#owner-verification-gate) · [Roadmap](docs/implementation-roadmap.md)

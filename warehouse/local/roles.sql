@@ -1,0 +1,11 @@
+\set ON_ERROR_STOP on
+\getenv water_owner_password WATER_OWNER_PASSWORD
+\getenv water_ingest_password WATER_INGEST_PASSWORD
+\getenv water_analyst_password WATER_ANALYST_PASSWORD
+
+CREATE ROLE water_owner LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION
+    PASSWORD :'water_owner_password';
+CREATE ROLE water_ingest LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION
+    PASSWORD :'water_ingest_password';
+CREATE ROLE water_analyst LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION
+    PASSWORD :'water_analyst_password';

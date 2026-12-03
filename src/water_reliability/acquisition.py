@@ -528,16 +528,20 @@ def normalize(
     }
 
 
-def export_replay(result: dict, folder: Path) -> None:
-    directory(folder)
+def replay_artifacts(result: dict) -> dict[str, bytes]:
     files = {
         "observations.ndjson": b"".join(map(encode_json, result["records"])),
         "rejections.ndjson": b"".join(map(encode_json, result["rejections"])),
     }
-    for name, content in files.items():
-        put(folder / name, content)
     summary = {key: value for key, value in result.items() if key not in {"records", "rejections"}}
     summary["artifacts"] = {
         name: {"bytes": len(content), "sha256": sha256(content)} for name, content in files.items()
     }
-    put(folder / "processing.json", encode_json(summary))
+    files["processing.json"] = encode_json(summary)
+    return files
+
+
+def export_replay(result: dict, folder: Path) -> None:
+    directory(folder)
+    for name, content in replay_artifacts(result).items():
+        put(folder / name, content)

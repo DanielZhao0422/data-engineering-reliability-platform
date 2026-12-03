@@ -1,6 +1,6 @@
 # Phase 4 PostgreSQL acquisition handoff
 
-Phase 3 provides an offline, file-based interface. The accepted pilot contains two eligible batches for the historical hour beginning 2026-11-15 00:00 UTC. The Phase 4 loader should apply the following contract under the [local admission and transaction design](local-architecture.md#warehouse-and-reconciliation). [Acquisition evidence](source-acquisition.md#accepted-two-series-pilot)
+Phase 3 provides an offline, file-based interface. The accepted pilot contains two eligible batches for the historical hour beginning 2026-11-15 00:00 UTC. The Phase 4 loader implements this contract. [Acquisition evidence](source-acquisition.md#accepted-two-series-pilot) · [Warehouse implementation and verification](warehouse.md)
 
 ## Inputs and identities
 
