@@ -1,0 +1,7 @@
+name: synthetic_gate
+version: "1.0"
+config-version: 2
+profile: synthetic_gate
+models:
+  synthetic_gate:
+    +materialized: table

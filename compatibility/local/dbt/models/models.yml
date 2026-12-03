@@ -1,0 +1,15 @@
+version: 2
+sources:
+  - name: frozen
+    schema: gate
+    tables:
+      - name: candidate_input
+models:
+  - name: observed_values
+    columns:
+      - name: observation_key
+        data_tests: [unique, not_null]
+  - name: value_counts
+    columns:
+      - name: release_id
+        data_tests: [unique, not_null]

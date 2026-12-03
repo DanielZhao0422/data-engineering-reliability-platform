@@ -1,0 +1,5 @@
+dbt-core==1.12.8
+# PyPI ships this release as an sdist that fetches the platform wheel. Use the verified release asset.
+dbt-core-experimental-parser @ https://github.com/dbt-labs/dbt/releases/download/v2.0.11/dbt_core_experimental_parser-2.0.11-py3-none-manylinux_2_28_x86_64.whl#sha256=49472e49985e747ff08769cc39e5efb9ad796e6a95e78430c96f6ad0ce0aad67
+dbt-postgres==1.11.0
+psycopg[binary]==3.3.9

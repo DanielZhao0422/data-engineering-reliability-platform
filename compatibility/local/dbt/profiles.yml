@@ -1,0 +1,13 @@
+synthetic_gate:
+  target: scratch
+  outputs:
+    scratch:
+      type: postgres
+      host: postgres
+      port: 5432
+      user: warehouse
+      password: "{{ env_var('DBT_ENV_SECRET_WAREHOUSE') }}"
+      dbname: warehouse
+      schema: candidate_{{ env_var('GATE_RELEASE') }}
+      threads: 1
+      connect_timeout: 5

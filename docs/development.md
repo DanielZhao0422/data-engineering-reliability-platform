@@ -2,13 +2,26 @@
 
 ## Environment and dependencies
 
-The Windows development environment is the ignored repository-local `.conda` prefix with Python 3.12.16 from Anaconda. For fresh setups, use `py -3.12 -m venv .venv` with an installed Python 3.12 interpreter and substitute `& .\.venv\Scripts\python.exe` in the README commands. The offline foundation runs on native Windows. The future integration gate uses the separately authorized Linux container setup. [README](../README.md) · [Local infrastructure](local-infrastructure.md)
+The Windows development environment is the ignored repository-local `.conda` prefix with Python 3.12.16 from Anaconda. For fresh setups, use `py -3.12 -m venv .venv` with an installed Python 3.12 interpreter and substitute `& .\.venv\Scripts\python.exe` in the README commands. The offline foundation runs on native Windows. The synthetic compatibility harness runs through the owner-installed Ubuntu WSL Docker CLI. [README](../README.md) · [Local infrastructure](local-infrastructure.md)
 
-The package has zero external runtime dependencies. Build tooling and Ruff are pinned in `pyproject.toml` and `requirements-dev.txt`. The local architecture defines how PostgreSQL client, dbt and Airflow dependency locks and image digests will be resolved and verified. [Dependency verification](local-infrastructure.md#dependency-lock-and-verification)
+The offline application package has zero external runtime dependencies. Build tooling and Ruff are pinned in `pyproject.toml` and `requirements-dev.txt`. The synthetic runtime uses the verified image digests and isolated Linux dependency inventory from the accepted owner run. [Dependency verification](local-infrastructure.md#dependency-lock-and-verification)
 
 ## Phase 2A verification
 
-Phase 2A verification used the existing `.conda\python.exe`. Python reported 3.12.16, `pip check` found no broken requirements, the full suite passed all 30 tests (14 application and 16 research), CI mode passed all 29 tests (14 application and 15 research), and Ruff reported clean lint and all six files formatted. CI mode was run locally on Windows. GitHub Actions, Linux and the synthetic local infrastructure test remain unverified.
+Phase 2A verification used the existing `.conda\python.exe`. Python reported 3.12.16, `pip check` found no broken requirements, the full suite passed all 30 tests (14 application and 16 research), CI mode passed all 29 tests (14 application and 15 research), and Ruff reported clean lint and all six files formatted. CI mode was run locally on Windows.
+
+## Phase 2C verification
+
+The Phase 2C closeout repeated the established Windows Python 3.12.16 checks. The full offline suite passed 30 tests including the retained request log test, CI mode passed 29, six manifest replay and three failure-reporting tests passed, and `pip check`, Ruff lint and formatting, and Git whitespace checks passed. The 34-file readable research fingerprint matched the baseline below.
+
+```powershell
+& .\.conda\python.exe -B -m unittest discover -s compatibility/local -p "test_*.py"
+& .\.conda\python.exe -m ruff check compatibility/local
+& .\.conda\python.exe -m ruff format --check compatibility/local
+wsl -d Ubuntu -- python3 compatibility/local/run_gate.py
+```
+
+The owner command ran the compatibility gate inside Docker. It passed 29 Linux CI-mode tests in an isolated container checkout with its own index, plus 9 Linux compatibility tests. The Windows CI-mode run used this repository's index. Both owner runs and their reports remain ignored under `artifacts/local-compatibility/`. Hosted GitHub Actions remains pending. [Compatibility gate and cleanup](local-compatibility.md)
 
 ## Contract scope
 

@@ -1,6 +1,6 @@
 # Phase 2B local architecture
 
-**Decision, 2026-12-03.** Use Python 3.12, PostgreSQL 17, dbt Core with dbt-postgres, and Apache Airflow with LocalExecutor on Docker Compose. Keep raw responses on a Linux filesystem. Use GitHub Actions for bounded repository verification and GitHub Pages for a reviewed static portfolio when authorized. Phase 2A at `fdf495b` is the implemented offline baseline. The local runtime, integrations, schedules and publication are proposed.
+**Decision, 2026-12-03.** Use Python 3.12, PostgreSQL 17, dbt Core with dbt-postgres, and Apache Airflow with LocalExecutor on Docker Compose. Keep raw responses on a Linux filesystem. Use GitHub Actions for bounded repository verification and GitHub Pages for a reviewed static portfolio when authorized. Phase 2A at `fdf495b` is the offline baseline, and [Phase 2C](local-compatibility.md) verified the synthetic local stack. The pilot integrations, operational schedules and publication are proposed.
 
 The engineering question is how an automated data platform can maintain correct, current and trustworthy analytical datasets when external observations arrive continuously, undergo historical revisions, or become temporarily unavailable.
 
