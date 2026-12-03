@@ -1,0 +1,29 @@
+[source]
+system = "usgs"
+endpoint = "https://api.waterdata.usgs.gov/ogcapi/v1"
+geography = "Western Washington"
+parameter_code = "00060"
+statistic_id = "00011"
+# Populate in the separately scoped roster assignment.
+series_ids = []
+
+[acquisition]
+bootstrap_days = 90
+poll_interval_minutes = 60
+overlap_hours = 3
+recent_reconciliation_days = 1
+older_reconciliation_days_per_run = 1
+page_size = 100
+max_requests = 40
+max_download_bytes = 67108864
+connect_timeout_seconds = 5
+read_timeout_seconds = 15
+request_timeout_seconds = 25
+max_retries = 1
+
+[runtime]
+environment = "offline"
+log_level = "INFO"
+
+[cloud]
+region = "us-central1"

@@ -1,0 +1,52 @@
+# Secrets and machine-local settings
+.env
+.env.*
+!.env.example
+secrets/
+credentials/
+*credentials*.json
+*service-account*.json
+*.pem
+*.key
+*.pfx
+*.p12
+.netrc
+.pypirc
+.aws/
+.codex/
+.vscode/
+# Local environments and generated Python files
+.conda/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.ruff_cache/
+.pytest_cache/
+.coverage*
+# Infrastructure and warehouse outputs
+.terraform/
+*.tfstate*
+*.tfvars
+*.tfvars.json
+!*.example.tfvars
+*.tfplan
+tfplan*
+crash.log
+target/
+dbt_packages/
+data/
+artifacts/
+logs/
+*.log
+*.parquet
+# Locally retained research evidence
+research/architecture/
+research/source-feasibility/*.md
+research/source-feasibility/external-runs/
+research/source-feasibility/samples/
+research/source-feasibility/*request-log.jsonl
+*.body

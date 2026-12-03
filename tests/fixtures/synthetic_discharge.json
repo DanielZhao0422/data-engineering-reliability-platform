@@ -1,0 +1,18 @@
+{
+  "type": "Feature",
+  "id": "00000000-0000-4000-8000-000000000001",
+  "geometry": null,
+  "properties": {
+    "time_series_id": "synthetic-series",
+    "monitoring_location_id": "synthetic-station",
+    "parameter_code": "00060",
+    "statistic_id": "00011",
+    "time": "2024-01-01T00:00:00Z",
+    "value": "0.000",
+    "unit_of_measure": "ft^3/s",
+    "approval_status": "Provisional",
+    "qualifier": null,
+    "method_category": null,
+    "last_modified": "2024-01-02T00:00:00.123456Z"
+  }
+}
