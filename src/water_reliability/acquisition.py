@@ -161,6 +161,17 @@ def record_response(folder: Path, ordinal: int, number: int, response: Response 
     )
 
 
+def batch_folder(root: Path, execution_id: str, batch: PlannedBatch) -> Path:
+    window_name = batch.window.source_interval.replace(":", "").replace("/", "_")
+    return (
+        root
+        / SOURCE_SYSTEM
+        / safe_id(execution_id)
+        / batch.series_id
+        / (f"{window_name}_{batch.batch_id[:12]}")
+    )
+
+
 def acquire_batch(
     root: Path,
     execution_id: str,
@@ -184,8 +195,7 @@ def acquire_batch(
     series_path = run_path / series.series_id
     for path in (root, source_path, run_path, series_path):
         directory(path)
-    window_name = batch.window.source_interval.replace(":", "").replace("/", "_")
-    folder = series_path / f"{window_name}_{batch.batch_id[:12]}"
+    folder = batch_folder(root, execution_id, batch)
     directory(folder, exclusive=True)
     started = datetime.now(UTC)
     start_monotonic = client.clock()

@@ -4,7 +4,7 @@
 
 USGS updates river observations as measurements arrive, source systems refresh records and historical data changes. This project asks how an automated platform can deliver accurate, current and trustworthy analytical data through revisions, repeated runs and operational failures.
 
-**Phase 5 accepted and closed.** The pinned Linux PostgreSQL and dbt gate published five analytical products from the archived two-station USGS pilot, exercised synthetic quality failures and publication recovery, and matched 129 analytical relation fingerprints after Docker container recreation. Phase 6 orchestration awaits owner scoping. [Acquisition audit](docs/source-acquisition.md) · [Warehouse verification](docs/warehouse-verification.md) · [Analytical verification](docs/analytics-verification.md) · [Orchestration handoff](docs/orchestration-handoff.md)
+**Phase 6 accepted and closed.** The owner runs verified LocalExecutor workflows, durable request budgets, recovery and PostgreSQL persistence. The full gate timed out during evidence export after verification completed. Phase 7A prepares [bounded historical acquisition](docs/historical-acquisition.md) for separate live authorization. [Acquisition audit](docs/source-acquisition.md) · [Warehouse verification](docs/warehouse-verification.md) · [Analytical verification](docs/analytics-verification.md) · [Orchestration and owner verification](docs/orchestration.md)
 
 ## Pilot and architecture
 
@@ -48,6 +48,8 @@ For the acquisition-only Linux checks, use `wsl -d Ubuntu -- bash scripts/acquis
 | `compatibility/local/` | Synthetic Compose, PostgreSQL, dbt and Airflow harness and Linux dependency lock |
 | `warehouse/migrations/`, `warehouse/local/` | PostgreSQL migrations, restricted roles and isolated PostgreSQL configuration |
 | `analytics/dbt/`, `analytics/migrations/` | dbt product models and tests, and PostgreSQL analytical release metadata and reader interfaces |
+| `orchestration/`, `scripts/orchestration.sh` | Local Airflow deployment, DAG, coordination migration and isolated verification |
+| `src/water_reliability/orchestration/` | Workflow intents, request ledger, bounded catch-up and health CLI |
 | `src/water_reliability/analytics/` | Frozen candidate inputs, dbt execution evidence, quality validation, promotion, rollback and pinned export |
 | `warehouse/compatibility/`, `docs/` | Historical BigQuery scratch SQL and engineering documentation |
 | `.github/workflows/offline.yml` | Prepared Python 3.12 checks for Windows and Linux |

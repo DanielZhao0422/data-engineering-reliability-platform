@@ -1,0 +1,18 @@
+services:
+  archive:
+    profiles: ["archive"]
+    image: ${WATER_WORKER_IMAGE:?}
+    platform: linux/amd64
+    pull_policy: never
+    network_mode: none
+    cpus: 0.5
+    mem_limit: 256m
+    working_dir: /repo
+    entrypoint: ["/opt/airflow/gate-venv/bin/python", "-B", "/repo/import_archive.py"]
+    environment:
+      PYTHONPATH: /repo/src
+    volumes:
+      - ${WATER_REPO:?}/src:/repo/src:ro
+      - ${WATER_REPO:?}/orchestration/local/import_archive.py:/repo/import_archive.py:ro
+      - ${WATER_REPO:?}/artifacts/acquisition:/archives:ro
+      - raw:/opt/airflow/gate/raw

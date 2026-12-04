@@ -9,7 +9,9 @@ fi
 script_path="${BASH_SOURCE[0]}"
 [[ "$script_path" == */* ]] || script_path="./$script_path"
 repo="$(cd -- "${script_path%/*}/.." && pwd -P)"
-image="docker.io/apache/airflow@sha256:818f94affc5bd7ce0be0cc04f2ace09aa8382e65190a73a08881229ff32700cb"
+# shellcheck source=runtime-images.sh
+source "$repo/scripts/runtime-images.sh"
+image="$WATER_AIRFLOW_BASE_IMAGE"
 state="${XDG_STATE_HOME:-$HOME/.local/state}/water-reliability"
 
 common=(--rm --pull never --platform linux/amd64 --read-only --tmpfs /tmp:rw,nosuid,nodev,size=128m

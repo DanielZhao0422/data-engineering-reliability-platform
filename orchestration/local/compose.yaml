@@ -1,0 +1,144 @@
+x-airflow: &airflow
+  image: ${WATER_WORKER_IMAGE:?}
+  platform: linux/amd64
+  pull_policy: never
+  init: true
+  environment: &airflow-environment
+    AIRFLOW__CORE__EXECUTOR: LocalExecutor
+    AIRFLOW__CORE__DAGS_FOLDER: /repo/orchestration/dags
+    AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+    AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: "true"
+    AIRFLOW__CORE__PARALLELISM: "2"
+    AIRFLOW__CORE__MAX_ACTIVE_TASKS_PER_DAG: "1"
+    AIRFLOW__CORE__SIMPLE_AUTH_MANAGER_ALL_ADMINS: "false"
+    AIRFLOW__CORE__SIMPLE_AUTH_MANAGER_USERS: water-admin:admin
+    AIRFLOW__CORE__EXECUTION_API_SERVER_URL: http://api:8080/execution/
+    AIRFLOW__CORE__FERNET_KEY: ${WATER_FERNET:?}
+    AIRFLOW__API_AUTH__JWT_SECRET: ${WATER_JWT:?}
+    AIRFLOW__API__SECRET_KEY: ${WATER_API_SECRET:?}
+    AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://water_airflow:${WATER_AIRFLOW_PASSWORD:?}@postgres/water_airflow
+    AIRFLOW__SCHEDULER__ENABLE_HEALTH_CHECK: "true"
+    AIRFLOW__DAG_PROCESSOR__PARSING_PROCESSES: "1"
+    AIRFLOW__DAG_PROCESSOR__REFRESH_INTERVAL: "10"
+    WATER_ORCHESTRATION_MODE: ${WATER_ORCHESTRATION_MODE:-disabled}
+    WATER_ARCHIVE_ROOT: /opt/airflow/gate/raw/inputs
+    WATER_DB_HOST: postgres
+    PSYCOPG_IMPL: binary
+    PYTHONPATH: /repo/src
+    PYTHONDONTWRITEBYTECODE: "1"
+    DBT_SEND_ANONYMOUS_USAGE_STATS: "false"
+  volumes: &airflow-volumes
+    - ${WATER_REPO:?}/orchestration/dags:/repo/orchestration/dags:ro
+    - ${WATER_REPO:?}/src:/repo/src:ro
+    - task_logs:/opt/airflow/logs
+  depends_on:
+    postgres:
+      condition: service_healthy
+  restart: unless-stopped
+  logging: &local-logging
+    options:
+      max-size: 5m
+      max-file: "2"
+
+services:
+  postgres:
+    image: ${WATER_POSTGRES_IMAGE:?}
+    platform: linux/amd64
+    pull_policy: never
+    cpus: 0.75
+    mem_limit: 768m
+    restart: unless-stopped
+    env_file: "${WATER_STATE:?}/database.env"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_INITDB_ARGS: "--auth-host=scram-sha-256"
+      WATER_VALIDATION: ${WATER_VALIDATION:-0}
+    command: ["postgres", "-c", "shared_buffers=128MB", "-c", "max_connections=64", "-c", "timezone=UTC", "-c", "log_min_error_statement=panic"]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "water_warehouse"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+    volumes:
+      - database:/var/lib/postgresql/data
+      - ${WATER_REPO:?}/warehouse/local/init.sh:/docker-entrypoint-initdb.d/10-warehouse.sh:ro
+      - ${WATER_REPO:?}/orchestration/local/init.sh:/docker-entrypoint-initdb.d/20-airflow.sh:ro
+      - ${WATER_REPO:?}/warehouse/local/roles.sql:/opt/water-setup/roles.sql:ro
+      - ${WATER_REPO:?}/warehouse/local/database.sql:/opt/water-setup/database.sql:ro
+      - ${WATER_REPO:?}/analytics/local/roles.sql:/opt/water-setup/analytical-roles.sql:ro
+      - ${WATER_REPO:?}/analytics/local/database.sql:/opt/water-setup/analytical-database.sql:ro
+    logging: *local-logging
+
+  api:
+    <<: *airflow
+    command: ["python", "/repo/api_start.py"]
+    cpus: 0.75
+    mem_limit: 1024m
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "--max-time", "3", "http://localhost:8080/api/v2/monitor/health"]
+      interval: 5s
+      timeout: 4s
+      retries: 24
+    volumes:
+      - task_logs:/opt/airflow/logs
+      - ${WATER_STATE:?}/ui-passwords.json:/run/water/ui-passwords.json:ro
+      - ${WATER_REPO:?}/orchestration/local/api_start.py:/repo/api_start.py:ro
+
+  processor:
+    <<: *airflow
+    command: ["dag-processor"]
+    cpus: 0.75
+    mem_limit: 1024m
+    healthcheck:
+      test: ["CMD-SHELL", 'airflow jobs check --job-type DagProcessorJob --hostname "$$(hostname)"']
+      interval: 15s
+      timeout: 12s
+      retries: 8
+
+  scheduler:
+    <<: *airflow
+    command: ["scheduler"]
+    cpus: 1.5
+    mem_limit: 2304m
+    env_file: "${WATER_STATE:?}/worker.env"
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "--max-time", "3", "http://localhost:8974/health"]
+      interval: 5s
+      timeout: 4s
+      retries: 24
+    volumes:
+      - ${WATER_REPO:?}/orchestration/dags:/repo/orchestration/dags:ro
+      - ${WATER_REPO:?}/src:/repo/src:ro
+      - ${WATER_REPO:?}/config:/repo/config:ro
+      - ${WATER_REPO:?}/analytics/dbt:/repo/analytics/dbt:ro
+      - task_logs:/opt/airflow/logs
+      - raw:/opt/airflow/gate/raw
+      - evidence:/opt/airflow/gate/evidence
+
+  migrate:
+    <<: *airflow
+    profiles: ["setup"]
+    restart: "no"
+    cpus: 0.75
+    mem_limit: 1024m
+    working_dir: /repo
+    entrypoint: ["/bin/bash", "/repo/orchestration/local/migrate.sh"]
+    env_file: "${WATER_STATE:?}/owner.env"
+    environment:
+      <<: *airflow-environment
+      WATER_VALIDATION: ${WATER_VALIDATION:-0}
+    volumes:
+      - ${WATER_REPO:?}/orchestration/local/migrate.sh:/repo/orchestration/local/migrate.sh:ro
+      - ${WATER_REPO:?}/src:/repo/src:ro
+      - ${WATER_REPO:?}/warehouse/migrations:/repo/warehouse/migrations:ro
+      - ${WATER_REPO:?}/analytics/migrations:/repo/analytics/migrations:ro
+      - ${WATER_REPO:?}/orchestration/migrations:/repo/orchestration/migrations:ro
+
+volumes:
+  database:
+  raw:
+  evidence:
+  task_logs:
+networks:
+  default:
+    internal: true

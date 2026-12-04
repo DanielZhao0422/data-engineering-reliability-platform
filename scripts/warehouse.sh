@@ -20,9 +20,9 @@ printf 'Private evidence directory artifacts/%s/%s\n' "$gate" "$project"
 phase=prerequisites
 scratch=""
 registered=0
-# Retained Phase 2C local image ID and PostgreSQL repository digest.
-app_image="sha256:ce6f3087b11e8062d39a6a5d52dc225729de97a0866787f79f4043826b704f95"
-export WATER_POSTGRES_IMAGE="docker.io/library/postgres@sha256:1eff563f6c868b9b433566e9f3cf6e5c79fbd3b95bf70ec7277d376cdbfc50d7"
+# shellcheck source=runtime-images.sh
+source "$repo/scripts/runtime-images.sh"
+app_image="$WATER_WORKER_IMAGE"
 
 prerequisite_failure() {
     printf 'Prerequisite failed: %s\n' "$*" > "$report/prerequisite-error.txt"

@@ -1,0 +1,4 @@
+# Authoritative local image identities from the accepted Phase 2C runtime.
+export WATER_POSTGRES_IMAGE="docker.io/library/postgres@sha256:1eff563f6c868b9b433566e9f3cf6e5c79fbd3b95bf70ec7277d376cdbfc50d7"
+export WATER_AIRFLOW_BASE_IMAGE="docker.io/apache/airflow@sha256:818f94affc5bd7ce0be0cc04f2ace09aa8382e65190a73a08881229ff32700cb"
+export WATER_WORKER_IMAGE="sha256:ce6f3087b11e8062d39a6a5d52dc225729de97a0866787f79f4043826b704f95"

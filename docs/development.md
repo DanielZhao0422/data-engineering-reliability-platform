@@ -53,6 +53,24 @@ Phase 5C audited the retained owner Linux gate and verified the repaired recreat
 
 The audit also used PowerShell and local Python reads to compare regressed files and inventories, archive digests and raw observations, dbt invocation IDs and status counts, release output hashes and persistence results. Archive and runtime commands were read-only apart from creating the private closeout fingerprint inventory.
 
+## Phase 6 implementation verification
+
+The authoritative Phase 5 checkpoint is `2a21939` and follows Phase 4 checkpoint `8fc86db`. Windows Python 3.12.16 passed 98 full offline tests and 97 local CI-mode tests. The targeted subsets passed 20 orchestration, 21 acquisition, 10 warehouse and 17 analytical tests, including two fingerprint tests. The separate compatibility suite passed nine tests. All these counts had zero failures and skips. Git Bash passed the existing 12 Docker-stub cases and four new orchestration prerequisite and cleanup cases.
+
+| Command or check | Evidence |
+| --- | --- |
+| `.\.conda\python.exe -B scripts/check_offline.py` and the same command with `--ci` | Full local and portable-mode test results |
+| With `PYTHONPATH=src`, `.\.conda\python.exe -B -m unittest discover -s tests/unit -p PATTERN` for `test_orchestration.py`, `test_acquisition.py`, `test_warehouse.py`, `test_analytics*.py`, and `test_analytics_fingerprints.py` | Offline application subsets |
+| `.\.conda\python.exe -B -m unittest discover -s compatibility/local -p 'test_*.py'` | Compatibility regressions |
+| Git Bash `tests/warehouse_prerequisites.sh` and `tests/orchestration_prerequisites.sh` | Docker-stub prerequisites, routing and cleanup scope |
+| `.\.conda\python.exe -m pip check` and Ruff lint and format check on `src tests scripts orchestration compatibility/local` | Dependency integrity, clean lint and 50 formatted files |
+| In-memory Python compilation, Bash syntax and Git whitespace | 54 Python files and 10 shell scripts. Tracked and untracked whitespace reviewed. |
+| Local Python archive intake and evidence SHA-256 reads | Two digest-pinned manifests and eight provisional observations replayed offline. The means were 299.5 and 650 ft?/s. Verified 34 research, 272 compatibility and 920 analytical evidence files against retained inventories. All three acquisition archive digests and the accepted warehouse inventory matched. All 18 warehouse evidence files were present and hashed. |
+
+The managed `wsl -d Ubuntu -- docker version` probe returned `Wsl/E_ACCESSDENIED`. Native PostgreSQL 18 initialization also failed under the managed Windows restricted token before a server started. The later owner Linux runs verified Compose startup, Airflow serialization, LocalExecutor, PostgreSQL request contention and focused recreation. The full runner timed out during dbt evidence export after the scenario and persistence assertions completed. The export repair passed Windows Git Bash Docker-stub tests. Owner-runtime export validation remains outstanding. Hosted CI and a fresh pinned dependency-lock rebuild remain unexecuted. [Owner gate and bounds](orchestration.md#owner-verification-envelope-and-scenarios)
+
+Phase 6 closeout retained the startup, archive-only and full-run evidence. The latest regressions passed 101 Windows offline tests, 100 local CI-mode tests and 15 orchestration Docker-stub cases. [Acceptance and export limitation](orchestration.md)
+
 ## Version control and preservation
 
 The baseline before edits was AGENTS plus seven Phase 1B architecture files, ten Phase 1A feasibility files, and seventeen readable external review files (summary, request log and fifteen bodies). The review bodies contain 47,247 bytes. For the 34 readable research files, the SHA-256 of sorted UTF-8 `relative-path<TAB>size<TAB>sha256<LF>` lines with slash-separated paths is `ec92d664f950b5696c8d9e6f85307ce66fff84d44dcf014d54f6b84d0116da24`. The original run is kept separately and directory enumeration is ACL-denied in the managed workspace. The baseline covers its readable review copy and preserves the original in place.

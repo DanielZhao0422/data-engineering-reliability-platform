@@ -58,6 +58,7 @@ prepare_case() {
     mkdir -p -- "$case_dir/scripts" "$case_dir/warehouse/local" "$case_dir/artifacts/acquisition"
     cp -- "$repo/scripts/warehouse.sh" "$case_dir/scripts/"
     cp -- "$repo/warehouse/local/compose.yaml" "$case_dir/warehouse/local/"
+    cp -- "$repo/scripts/runtime-images.sh" "$case_dir/scripts/runtime-images.sh"
     touch -- "$case_dir/artifacts/acquisition/20261203T104331Z-4b57f589f8f6.tar.gz"
     touch -- "$case_dir/artifacts/acquisition/20261203T105152Z-98ffcaaa6c25.tar.gz"
 }
@@ -77,7 +78,9 @@ run_gate() {
 reject_reference() {
     local name="$1" variable="$2" invalid="$3" diagnostic="$4"
     prepare_case "$name"
-    sed -i "s|^\(export \)\?$variable=.*|\1$variable=\"$invalid\"|" "$case_dir/scripts/warehouse.sh"
+    local pin="$variable"
+    if [[ "$pin" == app_image ]]; then pin=WATER_WORKER_IMAGE; fi
+    sed -i "s|^\(export \)\?$pin=.*|\1$pin=\"$invalid\"|" "$case_dir/scripts/runtime-images.sh"
     run_gate 1
     [[ ! -e "$case_dir/docker-calls" ]]
     grep -Fxq "Prerequisite failed: validate $diagnostic (invalid reference redacted)" "$evidence/prerequisite-error.txt"

@@ -57,6 +57,8 @@ Within a batch, equivalent business records sharing the logical key collapse to 
 
 ## Live acceptance procedure
 
+The commands in this section record the Phase 3 experiments. For future acquisition, use the [Phase 7A plan](historical-acquisition.md), which requires shared PostgreSQL budget admission before live dispatch.
+
 Run the Linux tests first. They reuse the accepted digest-pinned Python/Airflow image as a Python container and do not start Airflow, dbt or PostgreSQL. The test containers use `--network none`, read-only source mounts and scratch temporary storage. They rely on the existing image retained by Phase 2C. This workflow neither rebuilds the stack nor installs from the 62-wheel lock.
 
 ```powershell

@@ -1,0 +1,15 @@
+services:
+  processor:
+    environment:
+      AIRFLOW__CORE__DAGS_FOLDER: /repo/orchestration
+      PYTHONPATH: /repo/src:/repo/orchestration/dags
+    volumes:
+      - ${WATER_REPO:?}/orchestration/verification/gate_dag.py:/repo/orchestration/gate_dag.py:ro
+  scheduler:
+    environment:
+      AIRFLOW__CORE__DAGS_FOLDER: /repo/orchestration
+      PYTHONPATH: /repo/src:/repo/tests/unit:/repo/orchestration/dags
+    volumes:
+      - ${WATER_REPO:?}/orchestration/verification/gate.py:/fixture/gate.py:ro
+      - ${WATER_REPO:?}/tests/unit/warehouse_fixtures.py:/repo/tests/unit/warehouse_fixtures.py:ro
+      - ${WATER_REPO:?}/orchestration/verification/gate_dag.py:/repo/orchestration/gate_dag.py:ro

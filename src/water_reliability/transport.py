@@ -227,7 +227,7 @@ class BoundedClient:
             self._wait(0)
             if self.budget.attempts >= self.budget.max_requests or not self.budget.bytes_remaining:
                 raise AcquisitionError("execution_budget_exhausted")
-            self.quota.debit(now)
+            reservation = self.quota.debit(now)
             self.budget.reserve_attempt()
             number = self.budget.attempts
             record(number, None)
@@ -243,6 +243,8 @@ class BoundedClient:
                 request_deadline,
                 query=query,
             )
+            if reservation is not None:
+                self.quota.response(reservation, response)
             record(number, response)
             if response.error == "credential_echo":
                 raise AcquisitionError("credential_echo")

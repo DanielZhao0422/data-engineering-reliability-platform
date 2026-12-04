@@ -42,6 +42,7 @@ class Database:
             "water_dbt",
             "water_publish",
             "water_reader",
+            "water_orchestrate",
         }:
             raise WarehouseError("invalid_database_role")
         try:
@@ -99,7 +100,7 @@ def pending_migrations(available, applied):
 
 
 def migrate(conn, folder, *, schema="water_ops"):
-    if schema not in {"water_ops", "analytics_ops"}:
+    if schema not in {"water_ops", "analytics_ops", "orchestration_ops"}:
         raise WarehouseError("invalid_migration_schema")
     available = migrations(folder)
     with conn.transaction():

@@ -1,0 +1,7 @@
+services:
+  api:
+    ports:
+      - "127.0.0.1:${WATER_UI_PORT:-8080}:8080"
+    networks: [default, ui]
+networks:
+  ui:
