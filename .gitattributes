@@ -11,3 +11,4 @@ scripts/orchestration.sh text eol=lf
 orchestration/local/*.sh text eol=lf
 orchestration/migrations/*.sql text eol=lf
 tests/orchestration_prerequisites.sh text eol=lf
+tests/historical_prerequisites.sh text eol=lf

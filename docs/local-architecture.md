@@ -2,7 +2,7 @@
 
 **Decision, 2026-12-03.** Use Python 3.12, PostgreSQL 17, dbt Core with dbt-postgres, and Apache Airflow with LocalExecutor on Docker Compose. Keep raw responses on a Linux filesystem. Use GitHub Actions for bounded repository verification and GitHub Pages for a reviewed static portfolio when authorized. Phase 2A at `fdf495b` is the offline baseline, and [Phase 2C](local-compatibility.md) verified the synthetic local stack. The bounded acquisition, warehouse and analytical integrations are verified. Operational scheduling and public presentation remain proposed.
 
-Phase 3 closed with an audited ten-series roster and two-series live pilot. The [standalone acquisition and replay interface](source-acquisition.md) produced both batches used by the [accepted Phase 4 PostgreSQL loader](warehouse.md) during its Linux verification. The loader implements warehouse apply and coverage. Durable acquisition quota coordination remains future operational work. [Linux evidence](warehouse-verification.md)
+Phase 3 closed with an audited ten-series roster and two-series live pilot. The [standalone acquisition and replay interface](source-acquisition.md) produced both batches used by the [accepted Phase 4 PostgreSQL loader](warehouse.md) during its Linux verification. The loader implements warehouse apply and coverage. Phase 6 added durable request admission and verified LocalExecutor with archived and controlled inputs. Phase 7 verified the same local architecture through a bounded live bootstrap and refresh, offline replay and two pinned releases. Continuous scheduling remains disabled. [Orchestration](orchestration.md) · [Phase 7 evaluation](engineering-evaluation.md)
 
 The engineering question is how an automated data platform can maintain correct, current and trustworthy analytical datasets when external observations arrive continuously, undergo historical revisions, or become temporarily unavailable.
 
@@ -33,6 +33,8 @@ Query bounded closed source intervals and assign events to half-open UTC windows
 Budget from the accepted guarded plan. Base demand is 260 first-page calls/day (240 hourly, 10 recent, 10 older) before retries, metadata and pagination. Start any authorized keyed pilot at 40 attempts per rolling hour and 320 per rolling 24 hours, with the offline per-execution cap of 40 and 64 MiB total download cap. Begin with 100 features/page and a 1 MiB per-page streaming ceiling. The client owns one bounded transient retry and records each request. Persist `Retry-After` and defer 429s. Withhold maintenance work before required hourly and recent work when capacity is tight. Reserve quota for recent reconciliation and deliberately throttle production-shaped bootstrap/catch-up. Run a gated one-day slice before extrapolating page size, 90-day runtime or cadence. Synthetic compatibility has no source access.
 
 ## Raw storage and recovery
+
+Phase 7 verified logical restoration of both PostgreSQL databases, separate raw and evidence archives, and equality of source and restored logical audit results. Same-volume PostgreSQL recreation was verified separately. Private backups remain owner-controlled. The measured backup and restore stages establish local evidence for the selected design. [Recovery results](engineering-evaluation.md#independent-recovery)
 
 | Option | Assessment |
 | --- | --- |

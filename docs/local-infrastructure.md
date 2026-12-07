@@ -1,6 +1,6 @@
 # Local runtime and zero-cost inventory
 
-This is a proposed runtime and an owner setup checklist. Official sources were reviewed on 2026-12-03. Recheck versions, security updates, terms and image manifests immediately before setup. Local runtime and hosted checks remain unexecuted.
+This document records the local runtime design and owner setup checklist. Official sources were reviewed on 2026-12-03. Recheck versions, security updates, terms and image manifests immediately before setup. The local runtime passed bounded compatibility and operational verification through Phase 7. Hosted checks remain unexecuted. [Compatibility](local-compatibility.md) · [Engineering evaluation](engineering-evaluation.md)
 
 ## Orchestrator selection
 
@@ -36,7 +36,7 @@ The accepted owner run `water-compat-20261203t093146z-8322c1f1` recorded Linux a
 
 PostgreSQL reported server version 17.12 (`170012`). Airflow 3.4.0 ran LocalExecutor on Python 3.12.16. Its isolated dbt environment used CPython 3.12.16 and pip 26.3 with dbt Core 1.12.8, dbt-postgres 1.11.0, Psycopg and Psycopg Binary 3.3.9, psycopg2-binary 2.9.13 and dbt Core Experimental Parser 2.0.11. The parser wheel SHA-256 was `49472e49985e747ff08769cc39e5efb9ad796e6a95e78430c96f6ad0ce0aad67`. Both Python environments passed `pip check`. The retained `command-027.txt` and `command-029.txt` list 443 Airflow environment entries and 62 dbt environment entries, respectively. [Compatibility evidence guide](local-compatibility.md)
 
-The [Phase 5C analytical audit](analytics-verification.md) confirmed reuse of these PostgreSQL and Python image identities with passing in-image dependency integrity. The measured gate used the database and one short-lived analytical worker. Phase 6 subsequently verified the local Airflow stack against archived and synthetic input. Sustained live operation and the fresh hash-locked installation remain pending. [Phase 6 closeout](orchestration.md)
+The [Phase 5C analytical audit](analytics-verification.md) confirmed reuse of these PostgreSQL and Python image identities with passing in-image dependency integrity. The measured gate used the database and one short-lived analytical worker. Phase 6 subsequently verified the local Airflow stack against archived and synthetic input. Phase 7 ran the bounded live worker and verified independent backup restoration. Sustained live operation and a fresh hash-locked installation remain unverified. [Phase 6 closeout](orchestration.md) · [Phase 7 evaluation](engineering-evaluation.md)
 
 ## Dependency lock and verification
 

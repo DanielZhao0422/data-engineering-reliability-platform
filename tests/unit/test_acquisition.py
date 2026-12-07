@@ -453,10 +453,11 @@ class TransportTests(unittest.TestCase):
             quota.debit(9 * 3600)
         quota.debit(86400)
 
-    def test_cli_requires_live_opt_in_before_constructing_network_client(self):
-        with patch("water_reliability.cli.make_client") as client, redirect_stderr(io.StringIO()):
-            self.assertEqual(cli.main(["roster", "--raw-root", "unused"]), 1)
-        client.assert_not_called()
+    def test_cli_retires_legacy_live_dispatch(self):
+        for command in ("roster", "pilot"):
+            with redirect_stderr(io.StringIO()) as error:
+                self.assertEqual(cli.main([command, "--live", "--raw-root", "unused"]), 2)
+            self.assertIn("Legacy live dispatch is retired", error.getvalue())
         with redirect_stdout(io.StringIO()) as out:
             self.assertEqual(cli.main(["validate-config"]), 0)
         self.assertEqual(json.loads(out.getvalue())["configured_series"], 10)

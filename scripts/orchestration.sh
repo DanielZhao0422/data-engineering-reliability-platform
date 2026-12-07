@@ -439,6 +439,73 @@ case "$operation" in
     verify-archive) [[ "$#" == 1 ]]; verify archive ;;
     _verify) [[ "$#" == 4 ]]; verify_worker "$2" "$3" "$4" ;;
     prerequisites) require_host ;;
+    live-validate|historical-bootstrap|historical-plan|historical-status|historical-validation-audit|historical-publish|refresh|refresh-publish|refresh-replay)
+        if [[ ! -f "$state_home/.initialized" || ! -f "$state_home/.env" ]]; then
+            printf 'Initialize the persistent platform and import the reviewed archive first.\n' >&2
+            exit 1
+        fi
+        compose_for "$state_home" -f "$repo/orchestration/local/historical.yaml"
+        shift
+        service=historical
+        interactive=false
+        input=/dev/null
+        case "$operation" in
+            live-validate|historical-bootstrap|refresh)
+                [[ "${1:-}" == --live ]]
+                if [[ "$operation" == live-validate ]]; then
+                    [[ "$#" == 1 ]]
+                    command=validate-key
+                elif [[ "$operation" == refresh ]]; then
+                    [[ "$#" == 1 ]]
+                    command=refresh
+                else
+                    bootstrap_args=("$@")
+                    shift
+                    cap=30
+                    if [[ "${1:-}" == --bootstrap-quota ]]; then
+                        cap=250
+                        shift
+                    fi
+                    if [[ "$#" != 0 ]]; then
+                        [[ "$#" == 2 && "$1" == --batches && "$2" =~ ^[1-9][0-9]{0,2}$ ]]
+                        (( $2 <= cap ))
+                    fi
+                    set -- "${bootstrap_args[@]}"
+                    command=bootstrap
+                fi
+                input="${XDG_STATE_HOME:-$HOME/.local/state}/water-reliability/live/usgs.key"
+                if [[ ! -f "$input" || -L "$input" || ! -O "$input" || "$(stat -c '%a:%s' "$input")" != 600:41 ||
+                    ! "$(findmnt -n -o FSTYPE -T "$input")" =~ ^(ext4|xfs|btrfs)$ ]]; then
+                    printf 'Expected the owner-only Linux key file. See docs/historical-acquisition.md.\n' >&2
+                    exit 1
+                fi
+                resolved="$(realpath -e -- "$input")"
+                [[ "$resolved" != "$repo/"* ]]
+                service=historical-live
+                interactive=true
+                ;;
+            historical-publish|refresh-publish)
+                [[ "${1:-}" == --publish ]]
+                if [[ "$#" != 1 ]]; then
+                    [[ "$#" == 3 && "$2" == --attempt && "$3" =~ ^([1-9][0-9]?|100)$ ]]
+                fi
+                command="${operation#historical-}"
+                ;;
+            *)
+                [[ "$#" == 0 ]]
+                command="${operation#historical-}"
+                ;;
+        esac
+        active="$(dc 20s ps -q --status running api processor scheduler)"
+        if [[ -n "$active" ]]; then
+            printf 'Stop Airflow before running the historical worker.\n' >&2
+            exit 1
+        fi
+        if [[ "$operation" != historical-validation-audit ]]; then
+            dc 130s up -d --wait --wait-timeout 115 postgres
+        fi
+        dc 750s run --rm -T --no-deps --interactive="$interactive" "$service" "$command" "$@" < "$input"
+        ;;
     cleanup-verification)
         [[ "$#" == 2 && "$2" =~ ^water-orch-gate-[0-9]{8}t[0-9]{6}z-[a-f0-9]{8}$ ]]
         project="$2"
@@ -494,7 +561,9 @@ case "$operation" in
         esac
         ;;
     help)
-        printf '%s\n' 'Usage: bash scripts/orchestration.sh {prerequisites|init|start|status|health|archive-import|trigger-archive|stop|restart|verify|verify-startup|verify-archive|cleanup-verification RUN|close-stopped-request UUID|abandon-stopped-candidate UUID}'
+        printf '%s\n' 'Usage: bash scripts/orchestration.sh {prerequisites|init|start|status|health|archive-import|trigger-archive|stop|restart|verify|verify-startup|verify-archive|cleanup-verification RUN|close-stopped-request UUID|abandon-stopped-candidate UUID}' \
+            'Historical commands: historical-plan | historical-status | historical-validation-audit | live-validate --live | historical-bootstrap --live [--bootstrap-quota] [--batches N] | historical-publish --publish [--attempt N]' \
+            'Refresh commands: refresh --live | refresh-replay | refresh-publish --publish [--attempt N]'
         ;;
     *) exit 2 ;;
 esac

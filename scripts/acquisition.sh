@@ -2,7 +2,7 @@
 set -euo pipefail
 
 if [[ "${1:-}" == "--help" || "$#" == 0 ]]; then
-    printf '%s\n' 'Usage: bash scripts/acquisition.sh test | roster --live [--nooksack-ferndale] [--as-of UTC] | pilot --live --roster runs/RUN/roster-evidence.json | export RUN'
+    printf '%s\n' 'Usage: bash scripts/acquisition.sh test | export RUN'
     exit 0
 fi
 
@@ -32,19 +32,8 @@ case "$1" in
             "$image" -B -m unittest discover -s compatibility/local -p 'test_*.py'
         ;;
     roster|pilot)
-        if [[ "${2:-}" != "--live" ]]; then
-            printf '%s\n' 'Live experiments require --live immediately after the command.' >&2
-            exit 2
-        fi
-        command="$1"
-        shift
-        umask 077
-        mkdir -p -- "$state"
-        printf 'Linux evidence root %s\n' "$state"
-        key=()
-        if [[ -f "$state/usgs-api-key" ]]; then key=(--key-file /state/usgs-api-key); fi
-        docker run "${common[@]}" --mount "type=bind,src=$state,dst=/state" \
-            "$image" -B -m water_reliability.cli "$command" "$@" --raw-root /state "${key[@]}"
+        printf '%s\n' 'Legacy live dispatch is retired. Use the shared-budget workflow in docs/historical-acquisition.md.' >&2
+        exit 2
         ;;
     export)
         if [[ "$#" != 2 || ! "$2" =~ ^[0-9]{8}T[0-9]{6}Z-[a-f0-9]{12}$ || ! -d "$state/runs/$2" ]]; then

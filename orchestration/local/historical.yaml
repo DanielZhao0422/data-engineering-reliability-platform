@@ -1,0 +1,34 @@
+services:
+  historical: &historical
+    profiles: ["historical"]
+    image: ${WATER_WORKER_IMAGE:?}
+    platform: linux/amd64
+    pull_policy: never
+    init: true
+    cpus: 1.5
+    mem_limit: 2304m
+    working_dir: /repo
+    entrypoint: ["timeout", "--kill-after=5s", "720s", "/opt/airflow/gate-venv/bin/python", "-B", "-m", "water_reliability.orchestration.historical"]
+    env_file: "${WATER_STATE:?}/worker.env"
+    environment:
+      PYTHONPATH: /repo/src
+      WATER_DB_HOST: postgres
+      WATER_ARCHIVE_ROOT: /opt/airflow/gate/raw/inputs
+      PSYCOPG_IMPL: binary
+      DBT_SEND_ANONYMOUS_USAGE_STATS: "false"
+    volumes:
+      - ${WATER_REPO:?}/src:/repo/src:ro
+      - ${WATER_REPO:?}/config:/repo/config:ro
+      - ${WATER_REPO:?}/analytics/dbt:/repo/analytics/dbt:ro
+      - raw:/opt/airflow/gate/raw
+      - evidence:/opt/airflow/gate/evidence
+  historical-live:
+    <<: *historical
+    networks:
+      default: {}
+      historical-egress:
+        gw_priority: 1
+
+networks:
+  historical-egress:
+    driver: bridge

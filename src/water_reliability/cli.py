@@ -1,18 +1,14 @@
 """Standalone Phase 3 acquisition and replay commands."""
 
 import argparse
-import os
 import sys
-from datetime import UTC, datetime, timedelta
 from pathlib import Path
-from uuid import uuid4
 
 from .acquisition import MANIFEST_BYTES, export_replay, replay_manifest
 from .config import load_settings
 from .contracts import RequestWindow, parse_timestamp, utc_text
-from .live_validation import make_client, run_pilot, validate_roster
 from .planning import plan_batches
-from .raw_storage import decode_json, directory, encode_json, read_bounded, require_linux_storage
+from .raw_storage import decode_json, encode_json, read_bounded
 
 
 def commands() -> argparse.ArgumentParser:
@@ -37,27 +33,13 @@ def commands() -> argparse.ArgumentParser:
         if name == "replay":
             operation.add_argument("--output", type=Path, required=True)
     for name in ("roster", "pilot"):
-        operation = operations.add_parser(name, help=f"run only the bounded live {name} experiment")
-        operation.add_argument(
-            "--live", action="store_true", help="explicitly permit the bounded network requests"
-        )
-        operation.add_argument("--raw-root", type=Path, required=True)
-        operation.add_argument(
-            "--key-file", type=Path, help="optional owner-only file for a free USGS key"
-        )
-        if name == "roster":
-            operation.add_argument(
-                "--as-of", help="recent cutoff (default one hour behind the UTC hour)"
-            )
-            operation.add_argument(
-                "--nooksack-ferndale",
-                action="store_true",
-                help="select Ferndale in place of Deming after scope approval",
-            )
-        else:
-            operation.add_argument(
-                "--roster", type=Path, required=True, help="reviewed roster-evidence.json"
-            )
+        retired = operations.add_parser(name, help="retired Phase 3 live command")
+        retired.add_argument("--live", action="store_true", help=argparse.SUPPRESS)
+        retired.add_argument("--raw-root", help=argparse.SUPPRESS)
+        retired.add_argument("--key-file", help=argparse.SUPPRESS)
+        retired.add_argument("--as-of", help=argparse.SUPPRESS)
+        retired.add_argument("--nooksack-ferndale", action="store_true", help=argparse.SUPPRESS)
+        retired.add_argument("--roster", help=argparse.SUPPRESS)
     return parser
 
 
@@ -83,67 +65,8 @@ def execute(args) -> int:
         return 0
     if args.command == "plan":
         return offline_plan(args, settings)
-    if not args.live:
-        raise ValueError("live experiments require the --live flag and separate approval")
-    if sys.version_info[:2] != (3, 12):
-        raise ValueError("live experiments require Python 3.12")
-    require_linux_storage(args.raw_root)
-    if args.key_file and (args.key_file.is_symlink() or args.key_file.stat().st_mode & 0o077):
-        raise ValueError("key file must be private with mode 0600 or 0400")
-    key = (
-        read_bounded(args.key_file, 256).decode().strip()
-        if args.key_file
-        else os.getenv("USGS_API_KEY")
-    )
-    now = datetime.now(UTC)
-    run_id = f"{now.strftime('%Y%m%dT%H%M%SZ')}-{uuid4().hex[:12]}"
-    cutoff = None
-    if args.command == "roster":
-        cutoff = (
-            parse_timestamp(args.as_of)
-            if args.as_of
-            else (now.replace(minute=0, second=0, microsecond=0) - timedelta(hours=1))
-        )
-        if not now - timedelta(hours=48) <= cutoff <= now:
-            raise ValueError("roster cutoff must be within the last 48 hours")
-    client = make_client(args.command, settings, key)
-    directory(args.raw_root)
-    runs = args.raw_root / "runs"
-    directory(runs)
-    folder = runs / run_id
-    directory(folder, exclusive=True)
-    print(f"Evidence directory {folder}", flush=True)
-    if args.command == "roster":
-        report = validate_roster(
-            args.raw_root,
-            run_id,
-            folder,
-            cutoff,
-            client,
-            settings.acquisition.bootstrap_days,
-            use_ferndale=args.nooksack_ferndale,
-        )
-    else:
-        roster = args.roster if args.roster.is_absolute() else args.raw_root / args.roster
-        report = run_pilot(args.raw_root, run_id, folder, roster, client)
-    print_json(
-        {
-            key: report[key]
-            for key in (
-                "execution_id",
-                "status",
-                "requests",
-                "downloaded_bytes",
-                "retries",
-                "failure",
-                "pagination_observed",
-                "selection_funnel",
-                "rejections_by_reason",
-            )
-            if key in report
-        }
-    )
-    return 0 if report["status"] == "ready_for_review" else 1
+    print("Legacy live dispatch is retired. See docs/historical-acquisition.md.", file=sys.stderr)
+    return 2
 
 
 def offline_plan(args, settings) -> int:

@@ -120,4 +120,4 @@ Future gates stage file copies on the Linux filesystem and retain `dbt.tar.gz` a
 
 ## Phase 7 handoff
 
-Use the [Phase 7A historical acquisition plan](historical-acquisition.md) for the authorization sequence, registered-key handling and engineering evaluation. Live execution, hosted CI and public portfolio delivery require separate authorization. [Phase 8 pinned export contract](orchestration-handoff.md#phase-8-static-presentation-interface)
+Phase 7 completed the separately authorized bounded live bootstrap and refresh, offline replay and independent recovery using the local runtime. The [engineering evaluation](engineering-evaluation.md) records the accepted results. The original Phase 6 export limitation and owner-runtime repair verification remain open evidence items. Future live execution, hosted CI and public portfolio delivery require separate authorization. [Historical acquisition](historical-acquisition.md) · [Phase 8 pinned export contract](orchestration-handoff.md#phase-8-static-presentation-interface)

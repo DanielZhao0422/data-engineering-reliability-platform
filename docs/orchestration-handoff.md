@@ -1,6 +1,6 @@
 # Phase 6 Airflow orchestration handoff
 
-Phase 5 closed with the pinned Linux verification of the production warehouse-to-dbt-to-release path. This is the Phase 5 handoff baseline. [Phase 6 closeout](orchestration.md) records the accepted deployment and owner evidence. [Phase 7A preparation](historical-acquisition.md) records the pending live activation and bootstrap plan. Its proposed integration uses the accepted local Airflow LocalExecutor topology and preserves the application as the authority for requests, artifact validation, reconciliation, analytical quality and publication. The Phase 2C Airflow compatibility run was a separate synthetic harness. [Phase 5 evidence](analytics-verification.md) · [Local architecture](local-architecture.md) · [Phase 2C compatibility](local-compatibility.md)
+Phase 5 closed with pinned Linux verification of the warehouse-to-dbt-to-release path. This is the Phase 5 handoff baseline. The Phase 6 deployment verified LocalExecutor workflows and kept the application as the authority for requests, artifact validation, reconciliation, analytical quality and publication. Phase 7 verified separately authorized one-shot live bootstrap and refresh using those application boundaries. The Phase 2C Airflow compatibility run was a separate synthetic harness. [Phase 5 evidence](analytics-verification.md) · [Phase 6 closeout](orchestration.md) · [Phase 7 evaluation](engineering-evaluation.md) · [Phase 2C compatibility](local-compatibility.md)
 
 ## Application entry points and task identities
 

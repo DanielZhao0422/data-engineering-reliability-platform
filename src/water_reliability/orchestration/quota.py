@@ -2,13 +2,17 @@
 
 from contextlib import closing
 from dataclasses import dataclass
+from enum import Enum
 from uuid import uuid4
 
 from ..transport import AcquisitionError
+from .state import workflow_id
 
 HOURLY_ATTEMPTS = 40
 DAILY_ATTEMPTS = 320
 DEFAULT_COOLDOWN_SECONDS = 3600
+HISTORICAL_WORKFLOW = "water_reliability_historical"
+BOOTSTRAP_RUN = "historical-20260904-20261203-v1"
 
 
 @dataclass(frozen=True)
@@ -24,6 +28,21 @@ class Limits:
             or self.daily > DAILY_ATTEMPTS
         ):
             raise ValueError("invalid request limits")
+
+
+class BootstrapLimits(Enum):
+    APPROVED = (250, 1200)
+
+    @property
+    def hourly(self):
+        return self.value[0]
+
+    @property
+    def daily(self):
+        return self.value[1]
+
+
+BOOTSTRAP_LIMITS = BootstrapLimits.APPROVED
 
 
 def usage(conn, at):
@@ -62,6 +81,19 @@ class DurableQuota:
         request = uuid4()
         with closing(self.connect()) as conn, conn.transaction():
             cooldown = lock_quota(conn)
+            if self.limits is BOOTSTRAP_LIMITS:
+                authorized = conn.execute(
+                    """
+                    SELECT EXISTS (
+                        SELECT 1 FROM orchestration_ops.intent
+                        WHERE workflow_id = %s AND name LIKE 'capture:%%'
+                          AND value ->> 'execution_id' = %s
+                    )
+                    """,
+                    (workflow_id(HISTORICAL_WORKFLOW, BOOTSTRAP_RUN), self.execution_id),
+                ).fetchone()[0]
+                if not authorized:
+                    raise AcquisitionError("bootstrap_quota_scope_required")
             now = conn.execute("SELECT clock_timestamp()").fetchone()[0]
             enforce(
                 usage(conn, now),
@@ -82,7 +114,12 @@ class DurableQuota:
         # Bound any explicit delay by this process's supported calendar range.
         # A larger declared delay remains indefinite in PostgreSQL.
         cooldown = response.retry_after_seconds
-        if response.status == 429 or response.rate_remaining == 0:
+        lower_provider_limit = (
+            self.limits is BOOTSTRAP_LIMITS
+            and response.rate_limit is not None
+            and response.rate_limit < self.limits.hourly
+        )
+        if response.status == 429 or response.rate_remaining == 0 or lower_provider_limit:
             cooldown = max(DEFAULT_COOLDOWN_SECONDS, cooldown or 0)
         else:
             cooldown = 0
