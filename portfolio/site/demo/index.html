@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Explore recorded release evidence, data quality and controlled reliability scenarios.">
+  <title>Reliability Lab · Water Reliability</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../assets/site.css">
+  <script type="module" src="../assets/demo.mjs"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="masthead">
+    <div class="wrap masthead-inner">
+      <a class="brand" href="../"><span class="brand-mark" aria-hidden="true"></span> Water Reliability</a>
+      <nav aria-label="Main navigation"><a href="../">Case study</a><a href="./" aria-current="page">Reliability lab</a><a href="../methods/">Evidence notes</a></nav>
+    </div>
+  </header>
+  <main id="main">
+    <section class="subhero lab-intro">
+      <div class="wrap">
+        <p class="eyebrow">Interactive evidence</p>
+        <h1>Reliability lab</h1>
+        <p>Follow a recorded refresh from source to release, inspect historical gaps, and step through the platform’s response to controlled failures.</p>
+      </div>
+    </section>
+    <nav class="lab-nav" aria-label="Lab sections"><div class="wrap"><a href="#releases">Compare releases</a><a href="#quality">Data quality &amp; lineage</a><a href="#scenarios">Reliability scenarios</a></div></nav>
+    <div class="wrap lab-body">
+      <section class="lab-section" id="releases" aria-labelledby="releases-heading">
+        <div class="section-head"><span class="label recorded">Recorded USGS execution</span><h2 id="releases-heading">One hour newer. Both releases readable.</h2><p>The refresh appended 40 warehouse observations. The analytical window moved ahead by one hour and was rebuilt in full from frozen inputs.</p></div>
+        <figure class="panel timeline" aria-labelledby="timeline-caption">
+          <figcaption id="timeline-caption">Trailing 90-day windows <span>UTC · start inclusive, end exclusive</span></figcaption>
+          <div class="release-row"><div><strong>Original release</strong><small>Generation 900 · epoch 1</small></div><div class="window original"><time datetime="2026-09-04T00:00Z">Sep 4, 00:00</time><time datetime="2026-12-03T00:00Z">Dec 3, 00:00</time></div></div>
+          <div class="release-row"><div><strong>Refreshed release</strong><small>Generation 910 · epoch 2</small></div><div class="window refreshed"><time datetime="2026-09-04T01:00Z">Sep 4, 01:00</time><time datetime="2026-12-03T01:00Z">Dec 3, 01:00</time></div></div>
+          <p class="fine">Schematic, not to scale. Inspect the refresh to magnify the one-hour change at each boundary.</p>
+        </figure>
+        <div class="choices" data-release-controls hidden aria-label="Release comparison details" role="group">
+          <button type="button" data-release-button="overlap" aria-pressed="true" aria-controls="release-overlap">Compare full days</button>
+          <button type="button" data-release-button="refresh" aria-pressed="false" aria-controls="release-refresh">Inspect the refresh</button>
+          <button type="button" data-release-button="replay" aria-pressed="false" aria-controls="release-replay">Inspect offline replay</button>
+        </div>
+        <p class="sr-only" data-release-status aria-live="polite"></p>
+        <div class="detail-grid" id="release-overlap" data-release-view="overlap">
+          <div><h3>890 matched rows</h3><p>The audit compared 89 overlapping full UTC days across ten series. All comparable <code>discharge_daily</code> payloads matched once candidate and generation identifiers were excluded. The clipped first day and new partial last day are outside that comparison.</p></div>
+          <div><h3>Both payload inventories verified</h3><p>All five original model fingerprints still matched the baseline. The five models in each release matched their own recorded fingerprints. Readers pinned either release independently.</p><details><summary>Models checked in each release</summary><p><code>series_catalog</code>, <code>discharge_daily</code>, <code>series_freshness</code>, <code>revision_events</code>, and <code>load_reliability</code>. Each matched its own release inventory.</p></details></div>
+        </div>
+        <div class="release-refresh" id="release-refresh" data-release-view="refresh">
+          <figure class="panel boundary-figure" aria-labelledby="edge-caption">
+            <figcaption id="edge-caption">Boundary close-up <span>One-hour edges enlarged · middle compressed</span></figcaption>
+            <div class="edge-row">
+              <strong>Original scope</strong>
+              <div class="edge-segment outgoing"><span>Oldest hour</span><b>40 in scope</b></div>
+              <div class="edge-segment shared"><span>Shared time span</span><b>86,287 readings</b></div>
+              <div class="edge-segment outside"><span>Refresh hour</span><b>Outside scope</b></div>
+            </div>
+            <div class="edge-row">
+              <strong>Refreshed scope</strong>
+              <div class="edge-segment outside"><span>Oldest hour</span><b>40 outside scope</b></div>
+              <div class="edge-segment shared"><span>Shared time span</span><b>86,287 readings</b></div>
+              <div class="edge-segment incoming"><span>Refresh hour</span><b>40 enter scope</b></div>
+            </div>
+            <p class="fine">Oldest hour · Sep 4, [00:00, 01:00) UTC. Refresh hour · Dec 3, [00:00, 01:00) UTC. The shared span includes partial days and is a different comparison from the 89 full UTC days.</p>
+          </figure>
+          <dl class="count-comparison">
+            <div><dt>Observations stored in the warehouse</dt><dd>86,327 → 86,367</dd><small>40 new readings. Earlier readings stay stored.</small></div>
+            <div><dt>Observations in each 90-day release window</dt><dd>86,327 → 86,327</dd><small>40 leave the window and 40 enter it. The expected grid stays at 86,400 slots.</small></div>
+          </dl>
+          <div class="detail-grid">
+          <div><h3>Ten committed refresh receipts</h3><p>Eight new HTTP requests and two previously charged validation captures supplied four observations per series at 00:00, 00:15, 00:30 and 00:45 UTC on December 3.</p><ol class="slot-strip" aria-label="Four observed time slots per series"><li>00:00</li><li>00:15</li><li>00:30</li><li>00:45</li></ol></div>
+          <div><h3>From committed data to a new release</h3><p>Warehouse generation advanced from 900 to 910. Quality checks and promotion advanced publication epoch from 1 to 2. Both releases remained independently readable.</p></div>
+          </div>
+        </div>
+        <div class="detail-grid" id="release-replay" data-release-view="replay">
+          <div><h3>Ten existing receipts returned</h3><p>Offline replay verified the same captures against the committed identities. It persisted ten new attempt records.</p></div>
+          <div><h3>Zero added requests or observations</h3><p>The request ledger, observation and version counts, checkpoints, warehouse generation and release pointer were unchanged during replay. Publication advanced the epoch later, as a separate operation.</p></div>
+        </div>
+        <p class="context">Acquisition and warehouse reconciliation are incremental. Each genuine dbt release was a complete trailing-window rebuild, with five successful models and 17 passing quality tests. <a href="../methods/#releases">Release comparison method</a></p>
+      </section>
+
+      <section class="lab-section" id="quality" aria-labelledby="quality-heading">
+        <div class="section-head"><span class="label recorded">Recorded historical grid</span><h2 id="quality-heading">A committed window can contain a gap</h2><p>All 900 historical scopes completed. On the 15-minute grid, 86,327 of 86,400 slots held numeric readings. The 73 missing slots in 29 intervals were already absent from retained responses.</p></div>
+        <div class="quality-layout">
+          <div class="panel">
+            <table class="quality-table">
+              <caption>Original 90-day grid · 8,640 expected slots per series</caption>
+              <thead><tr><th scope="col">Monitoring station</th><th scope="col">Numeric</th><th scope="col">Missing</th><th scope="col">Gaps</th></tr></thead>
+              <tbody>
+                    <tr><th scope="row">Naselle River near Naselle<small>USGS 12010000</small></th><td>8,608</td><td>32</td><td>9</td></tr>
+                    <tr><th scope="row">Skagit River near Mount Vernon<small>USGS 12200500</small></th><td>8,618</td><td>22</td><td>3</td></tr>
+                    <tr><th scope="row">Nooksack River at Ferndale<small>USGS 12213100</small></th><td>8,628</td><td>12</td><td>11</td></tr>
+                    <tr><th scope="row">Skokomish River near Potlatch<small>USGS 12061500</small></th><td>8,636</td><td>4</td><td>4</td></tr>
+                    <tr><th scope="row">Green River near Auburn<small>USGS 12113000</small></th><td>8,638</td><td>2</td><td>1</td></tr>
+                    <tr><th scope="row">Chehalis River near Grand Mound<small>USGS 12027500</small></th><td>8,639</td><td>1</td><td>1</td></tr>
+                    <tr><th scope="row">Satsop River near Satsop<small>USGS 12035000</small></th><td>8,640</td><td>0</td><td>0</td></tr>
+                    <tr><th scope="row">Puyallup River at Puyallup<small>USGS 12101500</small></th><td>8,640</td><td>0</td><td>0</td></tr>
+                    <tr><th scope="row">Cedar River at Renton<small>USGS 12119000</small></th><td>8,640</td><td>0</td><td>0</td></tr>
+                    <tr><th scope="row">North Fork Stillaguamish River near Arlington<small>USGS 12167000</small></th><td>8,640</td><td>0</td><td>0</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="panel quality-detail">
+            <h3>Inspect a monitoring station</h3>
+            <p>Names and site numbers follow the accepted USGS roster. Counts come from the retained U.S. Geological Survey Water Data for the Nation continuous discharge snapshot.</p>
+            <div data-quality-control hidden>
+              <label for="series-select">Monitoring station</label>
+              <select id="series-select"></select>
+              <div class="quality-result" data-quality-result role="status" aria-atomic="true"></div>
+            </div>
+            <p class="context" data-quality-error hidden>The interactive series details are unavailable. The audited table and example intervals are still available below.</p>
+            <details data-gap-fallback open>
+              <summary>Audited gap examples</summary>
+              <ul class="gap-list">
+                  <li><strong>Naselle River near Naselle</strong> · 2026-11-27 20:45 to 2026-11-27 22:45 UTC · 8 missing slots</li>
+                  <li><strong>Skagit River near Mount Vernon</strong> · 2026-09-04 15:30 to 2026-09-04 17:45 UTC · 9 missing slots</li>
+                  <li><strong>Nooksack River at Ferndale</strong> · 2026-09-06 13:15 to 2026-09-06 13:45 UTC · 2 missing slots</li>
+                  <li><strong>Skokomish River near Potlatch</strong> · 2026-09-11 00:00 to 2026-09-11 00:15 UTC · 1 missing slot</li>
+                  <li><strong>Green River near Auburn</strong> · 2026-10-15 21:00 to 2026-10-15 21:30 UTC · 2 missing slots</li>
+                  <li><strong>Chehalis River near Grand Mound</strong> · 2026-10-27 18:00 to 2026-10-27 18:15 UTC · 1 missing slot</li>
+              </ul>
+              <p class="fine">Start included, end excluded. One longest interval per affected series, using the earliest start to break ties.</p>
+            </details>
+          </div>
+        </div>
+        <div class="detail-grid">
+          <div><h3>Queried but absent</h3><p>A validated, complete scope had no source observation at that expected slot in the retained response. The committed scope still counts toward acquisition coverage. The project did not infer the cause or fill the slot with zero.</p></div>
+          <div><h3>Incomplete required acquisition</h3><p>A failed or incomplete capture lacks the terminal evidence needed to advance its scope. Other eligible scopes can still commit. See how the <a href="#scenarios" data-scenario-link="incomplete">incomplete acquisition scenario</a> blocks the next release.</p></div>
+        </div>
+        <div class="panel trace">
+          <div><span class="label modeled">Synthetic observation</span><h3>Trace one reading</h3><p>This illustrative record follows the implemented contracts. Its values, aliases and times are synthetic.</p></div>
+          <ol class="trace-list">
+            <li><details open><summary>Capture one event</summary><p>Series DEMO-01 has a source value of 12.30 ft³/s at 00:15 UTC on February 29, 2024. The raw page is retained with a digest and terminal manifest.</p></details></li>
+            <li><details><summary>Validate and commit</summary><p>The loader verifies the manifest, normalizes the event time and decimal, and writes version 1 and the lineage link under one receipt. A complete eligible scope can advance contiguous coverage.</p></details></li>
+            <li><details><summary>Build from frozen inputs</summary><p>The dbt daily aggregate includes this reading as one valid sample in its UTC day. The daily mean combines valid samples in the release’s clipped window.</p></details></li>
+            <li><details><summary>Publish a verified release</summary><p>The pointer moves after the candidate passes quality and freshness-of-generation checks. Readers keep a stable release identity across queries.</p></details></li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="lab-section" id="scenarios" aria-labelledby="scenarios-heading">
+        <div class="section-head"><span class="label modeled">Browser simulation</span><h2 id="scenarios-heading">How does the platform protect a release?</h2><p>Step through modeled state changes grounded in recorded tests. The labels and numbers inside each scenario illustrate the mechanism. The linked evidence describes the recorded tests.</p></div>
+        <div class="panel lab-panel">
+          <div class="scenario-picker" data-scenario-picker hidden><label for="scenario-select">Choose a scenario</label><select id="scenario-select">
+            <option value="incomplete">Incomplete required acquisition</option>
+            <option value="revision">Source revision and version preservation</option>
+            <option value="stale">Stale publication candidate</option>
+            <option value="duplicate">Duplicate load and receipt replay</option>
+            <option value="dbt">Failed dbt quality test</option>
+          </select></div>
+          <div class="scenario-actions" data-scenario-actions hidden>
+            <p data-scenario-status role="status" aria-atomic="true"></p>
+            <div class="choices"><button type="button" data-prev>Previous step</button><button type="button" data-next>Next step</button><button type="button" data-reset>Reset</button></div>
+          </div>
+          <div data-scenarios>
+            <article class="scenario" data-scenario="incomplete">
+              <div class="scenario-title"><span class="label">Acquire and reconcile</span><h3>Incomplete required acquisition</h3></div>
+              <ol class="steps">
+                <li data-step><strong>Trigger</strong><p>A required capture ends without a valid terminal page.</p>
+                  <dl class="state-strip"><div class="ok"><dt>Required scope A</dt><dd>Terminal capture</dd></div><div class="stop"><dt>Required scope B</dt><dd>Capture incomplete</dd></div></dl>
+                </li>
+                <li data-step><strong>Platform response</strong><p>The worker verifies completed captures and applies eligible scopes. In the controlled DAG run, one series advanced while the other stayed behind.</p>
+                  <dl class="state-strip"><div class="ok"><dt>Scope A checkpoint</dt><dd>Advanced</dd></div><div class="stop"><dt>Scope B checkpoint</dt><dd>Unchanged</dd></div></dl>
+                </li>
+                <li data-step><strong>Decision</strong><p>The required group remains incomplete. Freeze does not start.</p>
+                  <dl class="state-strip"><div class="stop"><dt>Required coverage</dt><dd>Incomplete</dd></div><div class="stop"><dt>Freeze</dt><dd>Blocked</dd></div><div class="base"><dt>Active release</dt><dd>Earlier release</dd></div></dl>
+                </li>
+              </ol>
+              <div class="outcome" data-outcome>
+                <dl><div><dt>Warehouse state</dt><dd>Eligible receipts stay committed. The failed scope does not advance its checkpoint.</dd></div>
+                <div><dt>Publication state</dt><dd>Earlier release stays readable.</dd></div></dl>
+                <p><strong>Guarantee.</strong> A required gap blocks the intended release even when other scopes commit.</p>
+              </div>
+              <p class="evidence-link">Recorded test evidence · <a href="../methods/#incomplete">Phase 6 controlled DAG · incomplete</a></p>
+            </article>
+            <article class="scenario" data-scenario="revision">
+              <div class="scenario-title"><span class="label">Reconcile</span><h3>Source revision and version preservation</h3></div>
+              <ol class="steps">
+                <li data-step><strong>Trigger</strong><p>A newer complete capture contains changed business content for an existing observation key.</p>
+                  <dl class="state-strip"><div class="base"><dt>Observation key</dt><dd>Same series and UTC time</dd></div><div class="ok"><dt>Incoming capture</dt><dd>Revised reading</dd></div></dl>
+                </li>
+                <li data-step><strong>Platform response</strong><p>The loader recognizes the same source, series and event time, then checks evidence order and business content.</p>
+                  <dl class="state-strip"><div class="ok"><dt>Evidence order</dt><dd>Newer verified capture</dd></div><div class="ok"><dt>Business content</dt><dd>Changed value</dd></div></dl>
+                </li>
+                <li data-step><strong>Decision</strong><p>The transaction updates current state, adds a version and links both the new content and decision to their evidence.</p>
+                  <dl class="state-strip"><div class="base"><dt>Version 1</dt><dd>12.30 ft³/s · retained</dd></div><div class="ok"><dt>Version 2</dt><dd>13.10 ft³/s · current</dd></div><div class="base"><dt>Active release</dt><dd>Earlier release</dd></div></dl>
+                </li>
+              </ol>
+              <div class="outcome" data-outcome>
+                <dl><div><dt>Warehouse state</dt><dd>One logical key remains. The earlier version is retained.</dd></div>
+                <div><dt>Publication state</dt><dd>Earlier release stays readable until an eligible promotion.</dd></div></dl>
+                <p><strong>Guarantee.</strong> An accepted revision changes current state without erasing provenance.</p>
+              </div>
+              <p class="evidence-link">Recorded test evidence · <a href="../methods/#revision">Phase 4 controlled warehouse revision sequence</a></p>
+            </article>
+            <article class="scenario" data-scenario="stale">
+              <div class="scenario-title"><span class="label">Publish</span><h3>Stale publication candidate</h3></div>
+              <ol class="steps">
+                <li data-step><strong>Trigger</strong><p>A new warehouse receipt commits after the candidate freezes its inputs.</p>
+                  <dl class="state-strip"><div class="base"><dt>Frozen candidate</dt><dd>Generation 12</dd></div><div class="ok"><dt>New warehouse commit</dt><dd>Generation 13</dd></div></dl>
+                </li>
+                <li data-step><strong>Platform response</strong><p>The candidate can finish its build against the frozen generation.</p>
+                  <dl class="state-strip"><div class="ok"><dt>Candidate build</dt><dd>Verified at 12</dd></div><div class="base"><dt>Warehouse now</dt><dd>Generation 13</dd></div></dl>
+                </li>
+                <li data-step><strong>Decision</strong><p>Publication checks the current generation under admission and returns candidate_stale. An eligible attempt needs a new freeze.</p>
+                  <dl class="state-strip"><div class="stop"><dt>Promotion check</dt><dd>12 ≠ 13</dd></div><div class="stop"><dt>Candidate</dt><dd>Rejected as stale</dd></div><div class="base"><dt>Active release</dt><dd>Earlier release</dd></div></dl>
+                </li>
+              </ol>
+              <div class="outcome" data-outcome>
+                <dl><div><dt>Warehouse state</dt><dd>The newer warehouse commit remains durable.</dd></div>
+                <div><dt>Publication state</dt><dd>No pointer change. The earlier approved release remains readable.</dd></div></dl>
+                <p><strong>Guarantee.</strong> A coherent build can be too old to promote. Generation is checked again at publication.</p>
+              </div>
+              <p class="evidence-link">Recorded test evidence · <a href="../methods/#stale">Phase 5 controlled stale promotion · Phase 6 stale DAG</a></p>
+            </article>
+            <article class="scenario" data-scenario="duplicate">
+              <div class="scenario-title"><span class="label">Warehouse admission</span><h3>Duplicate load and receipt replay</h3></div>
+              <ol class="steps">
+                <li data-step><strong>Trigger</strong><p>The same verified capture is submitted again after its receipt committed.</p>
+                  <dl class="state-strip"><div class="base"><dt>Load attempt</dt><dd>Same verified capture</dd></div><div class="ok"><dt>Receipt R1</dt><dd>Already committed</dd></div></dl>
+                </li>
+                <li data-step><strong>Platform response</strong><p>The loader matches the scope, execution, manifest digest and processing identity to the existing receipt.</p>
+                  <dl class="state-strip"><div class="ok"><dt>Capture identity</dt><dd>Matches receipt R1</dd></div><div class="base"><dt>Warehouse apply</dt><dd>Skipped</dd></div></dl>
+                </li>
+                <li data-step><strong>Decision</strong><p>It records a replay attempt and returns the original receipt, before inserting any new warehouse effects.</p>
+                  <dl class="state-strip"><div class="ok"><dt>Receipt returned</dt><dd>Existing R1</dd></div><div class="ok"><dt>Audit effect</dt><dd>One replay attempt</dd></div><div class="base"><dt>Data and release</dt><dd>Unchanged</dd></div></dl>
+                </li>
+              </ol>
+              <div class="outcome" data-outcome>
+                <dl><div><dt>Warehouse state</dt><dd>Observation, version, receipt and generation totals remain unchanged.</dd></div>
+                <div><dt>Publication state</dt><dd>Replay does not move the release pointer.</dd></div></dl>
+                <p><strong>Guarantee.</strong> Effect-level idempotency permits a new attempt record without a second commit of the same data.</p>
+              </div>
+              <p class="evidence-link">Recorded test evidence · <a href="../methods/#duplicate">Phase 4 controlled warehouse replay · Phase 7 genuine offline replay</a></p>
+            </article>
+            <article class="scenario" data-scenario="dbt">
+              <div class="scenario-title"><span class="label">Validate candidate</span><h3>Failed dbt quality test</h3></div>
+              <ol class="steps">
+                <li data-step><strong>Trigger</strong><p>A controlled singular dbt test returns a violating row.</p>
+                  <dl class="state-strip"><div class="ok"><dt>Warehouse scope</dt><dd>Already committed</dd></div><div class="base"><dt>Candidate</dt><dd>Built from frozen inputs</dd></div></dl>
+                </li>
+                <li data-step><strong>Platform response</strong><p>The build records the failed test and the workflow reports dbt_test_failed.</p>
+                  <dl class="state-strip"><div class="stop"><dt>Quality gate</dt><dd>One violating row</dd></div><div class="stop"><dt>Candidate</dt><dd>Build marked failed</dd></div></dl>
+                </li>
+                <li data-step><strong>Decision</strong><p>The candidate is ineligible for sealing and promotion.</p>
+                  <dl class="state-strip"><div class="stop"><dt>Sealing and promotion</dt><dd>Blocked</dd></div><div class="ok"><dt>Warehouse scope</dt><dd>Remains committed</dd></div><div class="base"><dt>Active release</dt><dd>Earlier release</dd></div></dl>
+                </li>
+              </ol>
+              <div class="outcome" data-outcome>
+                <dl><div><dt>Warehouse state</dt><dd>Previously committed warehouse coverage remains durable.</dd></div>
+                <div><dt>Publication state</dt><dd>Earlier release remains readable. No publication occurs.</dd></div></dl>
+                <p><strong>Guarantee.</strong> Quality failure blocks publication independently of successful acquisition and warehouse commits.</p>
+              </div>
+              <p class="evidence-link">Recorded test evidence · <a href="../methods/#dbt">Phase 5 injected dbt failure · Phase 6 quality DAG</a></p>
+            </article>
+          </div>
+        </div>
+        <p class="context">Zero business revisions were observed in the genuine Phase 7 run. Revision behavior comes from controlled synthetic verification. The full Phase 6 orchestration gate exited 124 during evidence export after the scenario assertions. Its export repair awaits owner-runtime verification. <a href="../methods/#orchestration">Verification scope</a></p>
+      </section>
+    </div>
+  </main>
+  <footer class="footer"><div class="wrap"><a href="../">Return to the case study</a><a href="../methods/">Evidence and sources</a></div></footer>
+</body>
+</html>

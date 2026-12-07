@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A data engineering case study on acquiring, reconciling and safely publishing water monitoring data.">
+  <title>Environmental Data Engineering &amp; Reliability Platform</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="masthead">
+    <div class="wrap masthead-inner">
+      <a class="brand" href="./"><span class="brand-mark" aria-hidden="true"></span> Water Reliability</a>
+      <nav aria-label="Main navigation">
+        <a href="./" aria-current="page">Case study</a>
+        <a href="demo/">Reliability lab</a>
+        <a href="methods/">Evidence notes</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div>
+          <p class="eyebrow">Engineering case study</p>
+          <h1>Environmental Data Engineering &amp; Reliability Platform</h1>
+          <p class="subtitle">Reliable data pipelines for imperfect real-world data.</p>
+          <p class="intro">Organizations rely on external data for reporting and decisions. Readings can be missing, delayed, or corrected, and a failed run can leave duplicate, incomplete, or inconsistent results. I built this platform to collect and verify those readings, preserve their history, and deliver a trusted dataset people can keep using while the next version is checked.</p>
+          <ul class="tech-strip" aria-label="Technology stack"><li>Python</li><li>SQL</li><li>PostgreSQL</li><li>dbt Core</li><li>Apache Airflow</li><li>Docker</li></ul>
+          <div class="actions">
+            <a class="button" href="demo/">Explore the verified refresh</a>
+            <a class="text-link" href="#motivation">Inspired by my Terrasoft internship</a>
+          </div>
+        </div>
+        <figure class="hero-figure">
+          <figcaption><span>Recorded USGS evaluation</span><span>2026 · UTC</span></figcaption>
+          <ol class="record">
+            <li><span class="record-node" aria-hidden="true"></span><div><small>Historical bootstrap</small><strong>900 daily scopes committed</strong></div></li>
+            <li><span class="record-node" aria-hidden="true"></span><div><small>One-hour refresh</small><strong>40 of 40 expected readings</strong></div></li>
+            <li><span class="record-node" aria-hidden="true"></span><div><small>Offline replay</small><strong>0 new requests or observations</strong></div></li>
+            <li><span class="record-node" aria-hidden="true"></span><div><small>Analytical publication</small><strong>2 independently readable releases</strong></div></li>
+          </ol>
+        </figure>
+      </div>
+    </section>
+    <div class="proof-band">
+      <dl class="wrap proof">
+        <div><dt>Warehouse observations</dt><dd>86,367</dd><small>Ten series, including the refresh</small></div>
+        <div><dt>Acquisition-window coverage</dt><dd>100%</dd><small>900/900 committed historical scopes</small></div>
+        <div><dt>Numeric completeness</dt><dd>99.9155%</dd><small>86,327/86,400 original grid slots</small></div>
+      </dl>
+    </div>
+    <div class="wrap reading">
+      <aside class="contents">
+        <nav aria-label="On this page">
+          <span>On this page</span>
+          <a href="#motivation">Project motivation</a><a href="#problem">The problem</a><a href="#architecture">Architecture</a>
+          <a href="#decisions">Engineering decisions</a><a href="#results">Release evidence</a>
+          <a href="#recovery">Recovery and limits</a>
+        </nav>
+      </aside>
+      <div class="article">
+        <section id="motivation">
+          <p class="eyebrow">Project motivation</p>
+          <h2>From water-level monitoring to a broader data reliability question</h2>
+          <p>During my software development internship at Terrasoft, I encountered data reliability challenges and gained exposure to work involving water-level monitoring. That experience made me ask how organizations can turn imperfect external data into information they can trust for reporting and decisions.</p>
+          <p>I built this independent portfolio project using publicly available USGS river discharge measurements. It follows the problem from incremental collection and traceable warehouse changes through quality checks, safe publication and recovery.</p>
+        </section>
+        <section id="problem">
+          <p class="eyebrow">The problem</p>
+          <h2>A completed request can still leave missing readings</h2>
+          <p>An analyst comparing daily stream flows needs to know whether a blank means the source had no reading or whether the pipeline failed to retrieve one. A simple append process can obscure that distinction, double-count a retry, or expose a partially built dataset.</p>
+          <p>USGS instantaneous discharge data gave this project a real test: ten western Washington series, an observed 15-minute grid, and provisional readings that can change. The source supplies observation and refresh fields, but the inspected interface did not establish a complete revision or deletion feed. The platform therefore reconciles bounded event-time windows against retained captures.</p>
+        </section>
+        <section id="architecture">
+          <p class="eyebrow">Architecture</p>
+          <h2>Every stage leaves evidence the next stage can verify</h2>
+          <figure class="flow" aria-labelledby="flow-caption">
+            <figcaption id="flow-caption">Data path and control boundaries</figcaption>
+            <div class="source-strip"><strong>USGS Water Data OGC API</strong><span>Continuous discharge · bounded UTC windows</span></div>
+            <div class="runtime">
+              <p class="boundary">Private local runtime · Docker Compose</p>
+              <ol class="flow-stages">
+                <li><strong>Capture</strong><span>Python validates pages and stores immutable bodies and a terminal manifest.</span></li>
+                <li><strong>Commit</strong><span>PostgreSQL reconciles observations, versions, lineage and coverage in one transaction.</span></li>
+                <li><strong>Build &amp; verify</strong><span>dbt rebuilds five models from frozen inputs and runs the required quality checks.</span></li>
+                <li><strong>Publish</strong><span>PostgreSQL commits the release and reader pointer together. Earlier pins remain valid.</span></li>
+              </ol>
+              <p class="control-note"><strong>Workflow control.</strong> Airflow LocalExecutor coordinates work and uses a separate metadata database. The application owns the request ledger, receipts and checkpoints.</p>
+            </div>
+            <div class="source-strip"><strong>Pinned reads</strong><span>Human review selects bounded evidence for this static presentation.</span></div>
+          </figure>
+        </section>
+        <section id="decisions">
+          <p class="eyebrow">Engineering decisions</p>
+          <h2>Separate capture, commit and publication</h2>
+          <div class="decision">
+            <h3>Keep the source evidence replayable</h3>
+            <p>Capture bounded scopes, check the complete page chain and record a digest for each raw response. A terminal manifest identifies a complete capture. The verified manifest can be reopened without sending another HTTP request.</p>
+            <details><summary>Raw storage and request budgets</summary><p>The worker writes and fsyncs a temporary file, publishes via a create-only hard link, and fsyncs the directory. PostgreSQL serializes quota reservation before HTTP, then records terminal status and bytes. A 429 shares a cooldown across workers. An uncertain charge stays reserved until the stopped worker can be reconciled. The controlled scheduler gate checked contention and cooldown, and the genuine replay verified ten capture identities without new requests. <a href="methods/#orchestration">Verification evidence</a> · <a href="methods/#source-map">Acquisition and quota references</a></p></details>
+          </div>
+          <div class="decision">
+            <h3>Commit a receipt with the warehouse effects</h3>
+            <p>The loader matches observations by source, series and event time. Each successful application records its receipt, version and lineage changes, and any contiguous coverage advance. A verified repeat returns the existing receipt.</p>
+            <details><summary>Typed staging, versions and withdrawals</summary><p>PostgreSQL advisory admission coordinates concurrent writers. Typed COPY staging validates keys, mappings and exact decimals. A change in accepted business content writes a new version under the same key. An absent field, explicit null and valid zero remain distinct. Potential withdrawal requires corroboration beyond an initial complete reread. <a href="methods/#revision">Controlled revision evidence</a> · <a href="methods/#source-map">Warehouse schema and loader references</a></p></details>
+          </div>
+          <div class="decision">
+            <h3>Publish only a verified candidate</h3>
+            <p>The worker freezes PostgreSQL inputs, builds dbt models in isolation, and seals checked outputs. A publication transaction checks the expected prior release and the current warehouse generation before moving the reader pointer.</p>
+            <details><summary>Release isolation and quality gates</summary><p>Every genuine release ran five models and passed 17 tests. Candidate checks cover the output grain, coverage, reconciliation, freshness and version consistency. Under the same warehouse admission, publication locks the pointer row and commits the verified release, pointer update and publication receipt together. Readers pin a release for consistent queries. <a href="demo/#scenarios">See the stale-candidate scenario</a></p></details>
+          </div>
+          <div class="decision">
+            <h3>Keep workflow status separate from committed data</h3>
+            <p>Airflow plans and coordinates stages, retries and bounded catch-up. The accepted orchestration gates used archived and controlled fixture inputs. The genuine 90-day bootstrap and one-hour refresh used a bounded one-shot worker.</p>
+            <p class="context">The full Phase 6 gate exited 124 during evidence export after the accepted scheduler, quota and persistence assertions. Some raw dbt exports were missing or truncated. The repair has Docker-stub coverage and awaits owner-runtime verification. Extended continuous live scheduling was not demonstrated.</p>
+          </div>
+        </section>
+        <section id="results">
+          <p class="eyebrow">Recorded execution</p>
+          <h2>Two releases tell the same story across 89 shared full days</h2>
+          <p>The warehouse added 40 readings during the refresh. The trailing analytical window moved forward by an hour and dbt rebuilt it in full. Across 890 comparable series-day rows, the approved payloads matched after excluding release-candidate and generation identifiers. Five original model fingerprints still matched the baseline, and all ten model payload fingerprints matched their recorded release inventories.</p>
+          <p>All 73 missing historical slots across 29 intervals were already absent in the retained source responses. The audit establishes that they were absent at capture time. Their cause and current availability remain unknown.</p>
+          <a class="button" href="demo/">Compare the releases</a>
+        </section>
+        <section id="recovery">
+          <p class="eyebrow">Recovery and trade-offs</p>
+          <h2>Restore the evidence as well as the database</h2>
+          <p>The owner restored both PostgreSQL databases into an independent disposable instance and compared the restored raw and evidence volumes to their archives. Seven backup checksums passed and the logical database audits and Airflow counts matched. A separate same-volume PostgreSQL recreation confirmed persistence.</p>
+          <p class="context">The database audit covered the post-refresh platform. The specialized raw audit verified 900 historical manifests. The 24.983-second warehouse restore and 69.887-second restored audit were individually measured stages in one local exercise.</p>
+          <p>A local stack keeps the system reproducible within a zero-cost budget, with availability tied to the host. Full bounded analytical rebuilds simplify correctness and comparison at the cost of extra computation and retained snapshot storage. Genuine runs observed zero business revisions. Controlled tests demonstrate how reconciliation handles them.</p>
+          <a class="text-link" href="methods/">Read evidence definitions and verification scope</a>
+        </section>
+      </div>
+    </div>
+  </main>
+  <footer class="footer"><div class="wrap"><span>Independent portfolio project · UBC Mathematics BSc</span><a href="methods/">Evidence and sources</a></div></footer>
+</body>
+</html>

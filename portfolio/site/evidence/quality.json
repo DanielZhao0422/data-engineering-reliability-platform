@@ -1,0 +1,110 @@
+{
+  "schema": 2,
+  "evidence": "recorded-historical-grid",
+  "series": [
+    {
+      "stationId": "12010000",
+      "label": "Naselle River near Naselle",
+      "expected": 8640,
+      "numeric": 8608,
+      "intervals": 9,
+      "example": {
+        "start": "2026-11-27T20:45Z",
+        "end": "2026-11-27T22:45Z",
+        "slots": 8
+      }
+    },
+    {
+      "stationId": "12200500",
+      "label": "Skagit River near Mount Vernon",
+      "expected": 8640,
+      "numeric": 8618,
+      "intervals": 3,
+      "example": {
+        "start": "2026-09-04T15:30Z",
+        "end": "2026-09-04T17:45Z",
+        "slots": 9
+      }
+    },
+    {
+      "stationId": "12213100",
+      "label": "Nooksack River at Ferndale",
+      "expected": 8640,
+      "numeric": 8628,
+      "intervals": 11,
+      "example": {
+        "start": "2026-09-06T13:15Z",
+        "end": "2026-09-06T13:45Z",
+        "slots": 2
+      }
+    },
+    {
+      "stationId": "12061500",
+      "label": "Skokomish River near Potlatch",
+      "expected": 8640,
+      "numeric": 8636,
+      "intervals": 4,
+      "example": {
+        "start": "2026-09-11T00:00Z",
+        "end": "2026-09-11T00:15Z",
+        "slots": 1
+      }
+    },
+    {
+      "stationId": "12113000",
+      "label": "Green River near Auburn",
+      "expected": 8640,
+      "numeric": 8638,
+      "intervals": 1,
+      "example": {
+        "start": "2026-10-15T21:00Z",
+        "end": "2026-10-15T21:30Z",
+        "slots": 2
+      }
+    },
+    {
+      "stationId": "12027500",
+      "label": "Chehalis River near Grand Mound",
+      "expected": 8640,
+      "numeric": 8639,
+      "intervals": 1,
+      "example": {
+        "start": "2026-10-27T18:00Z",
+        "end": "2026-10-27T18:15Z",
+        "slots": 1
+      }
+    },
+    {
+      "stationId": "12035000",
+      "label": "Satsop River near Satsop",
+      "expected": 8640,
+      "numeric": 8640,
+      "intervals": 0,
+      "example": null
+    },
+    {
+      "stationId": "12101500",
+      "label": "Puyallup River at Puyallup",
+      "expected": 8640,
+      "numeric": 8640,
+      "intervals": 0,
+      "example": null
+    },
+    {
+      "stationId": "12119000",
+      "label": "Cedar River at Renton",
+      "expected": 8640,
+      "numeric": 8640,
+      "intervals": 0,
+      "example": null
+    },
+    {
+      "stationId": "12167000",
+      "label": "North Fork Stillaguamish River near Arlington",
+      "expected": 8640,
+      "numeric": 8640,
+      "intervals": 0,
+      "example": null
+    }
+  ]
+}

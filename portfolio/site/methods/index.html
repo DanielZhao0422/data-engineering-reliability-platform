@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Engineering evidence definitions, controlled verification and source references.">
+  <title>Evidence Notes · Water Reliability</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="masthead">
+    <div class="wrap masthead-inner">
+      <a class="brand" href="../"><span class="brand-mark" aria-hidden="true"></span> Water Reliability</a>
+      <nav aria-label="Main navigation"><a href="../">Case study</a><a href="../demo/">Reliability lab</a><a href="./" aria-current="page">Evidence notes</a></nav>
+    </div>
+  </header>
+  <main id="main">
+    <section class="subhero"><div class="wrap"><p class="eyebrow">Methods and provenance</p><h1>Evidence notes</h1><p>Metric definitions, verification scope, and the source files behind the engineering claims.</p></div></section>
+    <div class="wrap reading">
+      <aside class="contents"><nav aria-label="On this page"><span>On this page</span><a href="#metric-definitions">Metric definitions</a><a href="#releases">Release checks</a><a href="#orchestration">Controlled verification</a><a href="#recovery">Recovery evidence</a><a href="#source-map">Source map</a></nav></aside>
+      <div class="article">
+        <section id="metric-definitions">
+          <p class="eyebrow">Recorded USGS evaluation</p>
+          <h2>Metric definitions</h2>
+          <dl class="definition-list">
+            <div><dt>90-day historical window</dt><dd>September 4, 2026, 00:00 UTC inclusive through December 3, 2026, 00:00 UTC exclusive. The grid expects one slot per series every 15 minutes.</dd></div>
+            <div><dt>Acquisition-window coverage · 100%</dt><dd>900 committed historical daily scopes divided by 900 eligible scopes across ten series. A fully queried scope may contain missing slots.</dd></div>
+            <div><dt>Numeric completeness · 99.9155%</dt><dd>86,327 historical numeric observations divided by 86,400 expected grid slots. The grid audit found 73 missing slots in 29 intervals, zero off-grid observations, zero null measurements and zero duplicate logical keys.</dd></div>
+            <div><dt>Complete warehouse and request counts</dt><dd>86,367 observations and 910 committed receipts after refresh. The durable ledger recorded 910 HTTP 200 responses and 44,705,815 cumulative response bytes. Historical status reports only the historical receipt and observation totals.</dd></div>
+            <div><dt>Historical request reconciliation</dt><dd>The SQL discrepancy check covered bootstrap receipts and found zero discrepancies. Separate refresh evidence reconciles eight new requests and two verified captures already charged during validation.</dd></div>
+          </dl>
+          <p>Event time anchors the observation grid. Source refresh, recorded retrieval, warehouse commit and release publication are separate clocks. The first source publication time was unverified.</p>
+          <p>Source: U.S. Geological Survey, Water Data for the Nation, OGC API v1 continuous discharge. The series summaries are derived from a retained snapshot. Provisional values, where indicated in source data, are subject to revision. <a href="https://water.usgs.gov/data/disclaimer.html">USGS data disclaimer</a> · <a href="https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits">USGS copyrights and credits</a></p>
+        </section>
+        <section id="releases">
+          <p class="eyebrow">Recorded publications</p><h2>Release checks</h2>
+          <p>The original generation 900 / epoch 1 and refreshed generation 910 / epoch 2 were independently readable under their own release pins. Each release completed five dbt models and 17 quality tests, and all ten model payload fingerprints matched the stored inventories. Five original fingerprints were also checked against the baseline.</p>
+          <p>The daily-row comparison used the 89 overlapping full UTC dates and all ten series. Removing candidate and generation identifiers before comparison gave 890 matched rows with zero payload differences. Clipped edge dates were excluded. The retained grid audit shows all 40 numeric readings in the original first hour and all 40 in the added hour. The warehouse grew to 86,367 observations, while both 90-day release windows contained 86,327. The refreshed analytical release was rebuilt in full.</p>
+          <p>Offline replay verified ten committed identities. Attempt records increased by ten. Requests, observations, versions, committed receipts, checkpoints, warehouse generation and publication state stayed unchanged.</p>
+          <p class="context">The final pinned 30-row query took 3.891 ms and serialized 24,090 bytes in memory. That is one local observation. Final Windows verification passed 120 offline regression tests, separately from the dbt quality tests.</p>
+        </section>
+        <section id="orchestration">
+          <p class="eyebrow">Recorded synthetic verification</p><h2>Controlled verification and its scope</h2>
+          <p>The recorded Airflow runs used archived inputs and deterministic fixture transports. The full Phase 6 gate ended with exit 124 during evidence export after the accepted scheduler scenarios, quota checks, and persistence comparisons completed. Some raw dbt artifact outputs were missing or truncated. The export repair passed Docker-stub checks and remains unverified in the owner runtime. Continuous live operation and sustained source quota remain unverified.</p>
+          <dl class="definition-list">
+            <div id="incomplete"><dt>Incomplete required acquisition</dt><dd>The Phase 6 fixture DAG asserted that one eligible series advanced, the lagging series did not, the required load group prevented freeze and the previous publication epoch was preserved. See the <code>incomplete</code> assertions in <code>orchestration/verification/gate.py</code>.</dd></div>
+            <div id="revision"><dt>Version preservation</dt><dd>The Phase 4 warehouse gate exercised successive business changes, reversion and stale older evidence on the same logical key. It checked ordered versions and the preserved value history. See the controlled revision sequence in <code>scripts/warehouse_gate.py</code>. The genuine Phase 7 evaluation observed zero business revisions.</dd></div>
+            <div id="stale"><dt>Stale candidate rejection</dt><dd>The Phase 5 analytical gate compared outputs from a frozen candidate after a later warehouse commit and verified that promotion rejected it as stale. The Phase 6 fixture DAG independently asserted the unchanged publication epoch. See <code>scripts/analytics_gate.py</code> and <code>orchestration/verification/gate.py</code>.</dd></div>
+            <div id="duplicate"><dt>Duplicate load</dt><dd>The warehouse gate tested verified receipt replay. In the separate genuine Phase 7 experiment, ten offline replays returned ten existing receipts with zero added observations or requests. See <code>scripts/warehouse_gate.py</code> and the replay summary in <code>docs/engineering-evaluation.md</code>.</dd></div>
+            <div id="dbt"><dt>Failed quality test</dt><dd>The Phase 5 analytical gate injected a singular test returning a violating row. The Phase 6 fixture DAG verified a failed build, committed warehouse coverage and an unchanged publication epoch. See <code>scripts/analytics_gate.py</code> and <code>orchestration/verification/gate.py</code>.</dd></div>
+          </dl>
+          <p>All lab steps are browser illustrations of these outcomes. The revision and synthetic observation examples are distinct from the genuine audit.</p>
+        </section>
+        <section id="recovery">
+          <p class="eyebrow">Recorded recovery exercise</p><h2>Two forms of recovery</h2>
+          <p>Same-volume recreation reused persistent data after the PostgreSQL container was recreated. Independent recovery restored both databases plus separate raw and evidence volumes into disposable resources. Seven backup checksum checks passed, archive comparisons and Airflow metadata counts matched, and the logical audit agreed with the source.</p>
+          <p>The restored post-refresh database audit included the 910-receipt state. The specialized raw audit verified 900 historical manifests and 86,327 records. The warehouse restore and restored database audit took 24.983 s and 69.887 s respectively. These were individually timed stages. Complete recovery elapsed time and formal recovery guarantees were unmeasured.</p>
+        </section>
+        <section id="source-map">
+          <h2>Repository source map</h2>
+          <p>Paths are relative to the engineering checkout. The local <code>portfolio/README.md</code> links to the implementation and verification records.</p>
+          <dl class="definition-list">
+            <div><dt>Engineering evidence and source contract</dt><dd><code>docs/engineering-evaluation.md</code>, <code>docs/source-acquisition.md</code>, <code>docs/local-architecture.md</code>, <code>scripts/phase7e-audit.sql</code></dd></div>
+            <div><dt>Immutable capture and quota</dt><dd><code>src/water_reliability/raw_storage.py</code>, <code>src/water_reliability/acquisition.py</code>, <code>src/water_reliability/orchestration/quota.py</code></dd></div>
+            <div><dt>Warehouse grain and transactions</dt><dd><code>warehouse/migrations/0001_warehouse.sql</code>, <code>src/water_reliability/warehouse/loader.py</code>, <code>docs/warehouse-handoff.md</code></dd></div>
+            <div><dt>dbt, release admission and readers</dt><dd><code>analytics/dbt/</code>, <code>analytics/migrations/0001_publication.sql</code>, <code>src/water_reliability/analytics/release.py</code></dd></div>
+            <div><dt>Scheduler and bounded genuine worker</dt><dd><code>orchestration/dags/water_pipeline.py</code>, <code>docs/orchestration.md</code>, <code>src/water_reliability/orchestration/historical.py</code></dd></div>
+          </dl>
+        </section>
+      </div>
+    </div>
+  </main>
+  <footer class="footer"><div class="wrap"><a href="../">Return to the case study</a><a href="../demo/">Reliability lab</a></div></footer>
+</body>
+</html>

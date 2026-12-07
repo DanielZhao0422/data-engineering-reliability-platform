@@ -2,7 +2,9 @@
 
 *An Automated Incremental Data Platform for Water Monitoring and Analytical Reliability*
 
-USGS updates river observations as measurements arrive, source systems refresh records and historical data changes. This project asks how an automated platform can deliver accurate, current and trustworthy analytical data through revisions, repeated runs and operational failures.
+During my software development internship at Terrasoft, I encountered data reliability challenges and gained exposure to work involving water-level monitoring. That experience motivated this independent project, which uses public USGS river discharge measurements to investigate how external data can remain trustworthy for reporting and decisions through missing readings, corrections, repeated runs and operational failures.
+
+The local portfolio case study and reliability lab explain the engineering decisions and let readers inspect the verified refresh, historical data gaps and controlled failure scenarios. [Preview and evidence guide](portfolio/README.md)
 
 **Phase 7 engineering is accepted and closed.** The local evaluation committed 86,367 genuine USGS observations across ten series, 900 historical receipts and ten incremental receipts. The original 90-day window had 100% acquisition-window coverage and 99.9155% numeric completeness. The one-hour refresh added all 40 expected observations. Ten offline replays added zero observations and zero requests. Both analytical releases remained readable, and an independent backup restoration matched the retained logical audits. [Engineering evaluation](docs/engineering-evaluation.md)
 
