@@ -1,4 +1,4 @@
-# Phase 8C local portfolio review
+# Case study and reliability lab
 
 The final local presentation uses HTML, CSS, one JavaScript module and a small allowlisted quality dataset. The landing page explains the organizational reliability problem and introduces the six primary technologies. Its motivation section credits the owner’s software development internship at Terrasoft and distinguishes that exposure to water-level monitoring from the independent project’s use of public USGS river discharge data. The presentation directory is the proposed Pages web root.
 
@@ -20,26 +20,26 @@ Open [the local case study](http://127.0.0.1:8128/site/). The lab and evidence n
 | [`site/demo/index.html`](site/demo/index.html) | Release comparison, ten-series summaries, synthetic trace and five scenarios |
 | [`site/methods/index.html`](site/methods/index.html) | Definitions, controlled test evidence and repository source map |
 | [`site/assets/site.css`](site/assets/site.css), [`site/assets/demo.mjs`](site/assets/demo.mjs) | Shared responsive design and browser-only interactions |
-| [`site/evidence/quality.json`](site/evidence/quality.json) | Allowlisted quality projection for local review |
+| [`site/evidence/quality.json`](site/evidence/quality.json) | Allowlisted quality projection for the static lab |
 | [`checks/project_quality.py`](checks/project_quality.py), [`checks/check_site.py`](checks/check_site.py), [`checks/browser.mjs`](checks/browser.mjs) | Read-only projection, site checks and reproducible Chromium verification |
 
 ## Data inventory and publication eligibility
 
 Schema 2 reads the retained comprehensive Phase 7 audit via stdin and joins only the display name and eight-digit public station number from the [accepted roster](../docs/source-acquisition.md#accepted-ten-series-roster). It checks all 29 intervals, verifies 73 missing slots and reconciles to 86,327 numeric slots across 86,400 expected. It also checks that no historical gap overlaps the original first hour. The site displays one longest gap per affected station and uses the earliest start as the tie-breaker. Rows are sorted by numeric count, then site number. Only the six selected intervals appear in the output.
 
-| Field or evidence | Source and displayed use | Local treatment and external eligibility |
+| Field or evidence | Source and displayed use | Publication treatment |
 | --- | --- | --- |
 | `schema`, `evidence` | Locally assigned version and recorded historical grid label | Included in JSON. Project-authored and eligible for review with the bundle. |
-| `series[].label`, `series[].stationId` | Public USGS site names and site numbers in the accepted roster. River names appear where part of a site name. | Recommend approval. These are factual public catalog fields that identify the audited stations. The site copies only these two identifiers from the roster. |
-| `expected`, `numeric`, `intervals` | Project-derived grid counts per station. The site computes missing counts and percentages. | Recommend approval for the documented, bounded snapshot. Counts describe audited coverage and completeness and carry the USGS source attribution. |
-| `example.start`, `example.end`, `example.slots` | Six project-derived historical gaps with UTC bounds and counts | Recommend approval as dated research findings with attribution and explicit scope. These are times at which no reading appeared in the retained response. They support no conclusion about present availability or permanent deletion. Review this named linkage and its HTML fallback together. |
+| `series[].label`, `series[].stationId` | Public USGS site names and site numbers in the accepted roster. River names appear where part of a site name. | Included as factual public catalog fields that identify the audited stations. The site copies only these two identifiers from the roster. |
+| `expected`, `numeric`, `intervals` | Project-derived grid counts per station. The site computes missing counts and percentages. | Included for the documented, bounded snapshot. Counts describe audited coverage and completeness and carry the USGS source attribution. |
+| `example.start`, `example.end`, `example.slots` | Six project-derived historical gaps with UTC bounds and counts | Included as dated research findings with attribution and explicit scope. These are times at which no reading appeared in the retained response. They support no conclusion about present availability or permanent deletion. The JSON and HTML fallback carry the same named linkage. |
 | Coordinates, separate river field, internal series identifiers and other station metadata | Station or series records | Omitted. The public site label supplies the river name where useful. These extra fields do not support the case study. |
 | Genuine event timestamp, reading, version and receipt-to-page linkage | Raw capture, logical warehouse data and pin | Keep out of the public release. Existing source authorization does not establish clearance for the combined raw-to-warehouse lineage record. The synthetic trace covers the same teaching objective without that linkage. |
 | Capture bodies, publication and receipt IDs, credentials, journals, private paths, backups and infrastructure details | Private run and infrastructure evidence | Excluded from the static payload. The site displays public-facing aggregate release labels, generation and epoch only. |
-| Engineering aggregates and single-run recovery results | Accepted engineering evaluation | Included as authored HTML with denominators, scope notes and caveats. Subject to owner review of the public bundle. |
+| Engineering aggregates and single-run recovery results | Accepted engineering evaluation | Included as authored HTML with denominators, scope notes and caveats. The engineering evaluation documents their scope. |
 | Synthetic cases | Checked-in gate assertions and accepted test reports | Included as authored HTML. Recorded tests and browser simulations are labeled separately. |
 
-USGS identifies monitoring location names and identifiers as public catalog information. Its general policy treats USGS-produced information as U.S. public domain, distinguishes third-party material and requests credit. Its furnished-record guidance recognizes that records supplied by cooperators can appear in the database. None of the reviewed guidance identifies a special restriction on the public names or site numbers, or on publishing the project’s own coverage calculations. The site attributes the snapshot to the U.S. Geological Survey, Water Data for the Nation, OGC API v1 continuous discharge, and includes the provisional-data caveat. It contains no agency marks, station photographs or discharge measurements from the source. Before external release, approve the named projection and verify any required cooperator acknowledgement on the retained source documentation. [USGS copyrights and credits](https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits) · [Water Data for the Nation](https://waterdata.usgs.gov/) · [Furnished-record guidance](https://ca.water.usgs.gov/FERC/documents/WRD2016.04FurnishedRecordsMemo.pdf) · [USGS data disclaimer](https://water.usgs.gov/data/disclaimer.html)
+The source citation, station cooperation credits and rights assessment are recorded in the [data provenance note](../docs/data-provenance.md) and the website?s [evidence notes](site/methods/index.html). The static projection contains public station identifiers and project-derived summaries. The genuine readings and their lineage remain outside the static projection.
 
 Reproduce the projection using the private audit filename from the Phase 7 evidence inventory. Set `$retainedAudit` to its existing absolute WSL path. The command compares the retained input-derived projection against the checked-in candidate bytes without writing either file. The stored asset and HTML fallback are both in scope for disclosure review.
 
@@ -95,4 +95,8 @@ Screenshots are retained in ignored `artifacts/portfolio-8c/`. Pass the installe
 
 Phase 8C retains the approved design, shows the boundary close-up under the existing refresh control, and uses scenario-specific state diagrams within the existing stepper. The no-script view exposes every step and outcome. Real station names and site numbers replaced aliases using the accepted roster. The synthetic observation trace stays separate from the genuine quality evidence.
 
-Review the named station projection and the duplicate fallback values in `site/demo/index.html` as one unit before staging. The proposed local checkpoint is `Finalize the portfolio case study and reliability lab`, scoped to the presentation files, root README and accepted [Phase 8A design](../docs/portfolio-presentation-design.md). Keep browser profiles, screenshots, retained audit inputs and other private evidence outside this checkpoint. For Phase 9, approve the export fields, cooperator credit where applicable and the exact public repository tree and history or a curated snapshot. Publication, remote creation and pushes require separate authorization.
+## Proposed GitHub Pages deployment
+
+The manually dispatched [Pages workflow](../.github/workflows/pages.yml) runs for `main` in the intended public repository. It checks and archives the seven tracked files in `portfolio/site/`. The project-relative routes use a static site with no backend. Hosted deployment remains pending publication authorization. Keep browser profiles, screenshots, retained audit inputs and other private evidence in local ignored storage.
+
+[Proposed case study](https://danielzhao0422.github.io/data-engineering-reliability-platform/) ? [Proposed reliability lab](https://danielzhao0422.github.io/data-engineering-reliability-platform/demo/)

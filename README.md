@@ -4,15 +4,27 @@
 
 During my software development internship at Terrasoft, I encountered data reliability challenges and gained exposure to work involving water-level monitoring. That experience motivated this independent project, which uses public USGS river discharge measurements to investigate how external data can remain trustworthy for reporting and decisions through missing readings, corrections, repeated runs and operational failures.
 
-The local portfolio case study and reliability lab explain the engineering decisions and let readers inspect the verified refresh, historical data gaps and controlled failure scenarios. [Preview and evidence guide](portfolio/README.md)
+The local [case study](portfolio/site/index.html) and [interactive reliability lab](portfolio/site/demo/index.html) explain the architecture and let readers inspect the verified refresh, historical gaps and simulated failure scenarios. Start a static server for the full lab. [Preview instructions](portfolio/README.md#preview)
 
-**Phase 7 engineering is accepted and closed.** The local evaluation committed 86,367 genuine USGS observations across ten series, 900 historical receipts and ten incremental receipts. The original 90-day window had 100% acquisition-window coverage and 99.9155% numeric completeness. The one-hour refresh added all 40 expected observations. Ten offline replays added zero observations and zero requests. Both analytical releases remained readable, and an independent backup restoration matched the retained logical audits. [Engineering evaluation](docs/engineering-evaluation.md)
+Proposed GitHub Pages links, pending publication. [Case study](https://danielzhao0422.github.io/data-engineering-reliability-platform/) ? [Reliability lab](https://danielzhao0422.github.io/data-engineering-reliability-platform/demo/)
+
+## Verified engineering results
+
+- The bounded local evaluation committed **86,367 genuine USGS observations** across ten series. Its 910 committed receipts corresponded to 910 HTTP 200 ledger entries and 44,705,815 response bytes.
+- The original 90-day window completed all 900 daily scopes, giving 100% acquisition-window coverage. Its grid contained 86,327 of 86,400 expected numeric readings, or 99.9155% completeness, with 73 missing slots across 29 intervals.
+- The one-hour refresh added all 40 expected observations through eight new requests and two reused captures. Ten offline replays added zero observations and zero requests.
+- Two independently readable releases each covered 86,327 observations in their own trailing window. Five dbt models and 17 quality tests passed per release. Ten model payload fingerprints matched the retained inventories, and 890 comparable full-day rows matched with zero differences.
+- Independent restoration recovered both databases and the raw and evidence volumes. Seven backup checksums verified. The specialized raw audit covered 900 historical manifests. Windows regression verification passed 120 offline tests.
+
+[Engineering evaluation](docs/engineering-evaluation.md)
 
 ## Pilot and architecture
 
 The pilot covers ten primary instantaneous discharge series in western Washington through USGS Water Data OGC API v1. The live evaluation used a fixed 90-day bootstrap and a bounded one-hour refresh. Hourly polling with overlap and rotating historical rechecks remain a scheduling design. Sustained scheduling and quota characterization remain unverified. [Accepted roster](docs/source-acquisition.md#accepted-ten-series-roster) · [Historical acquisition](docs/historical-acquisition.md)
 
-The local stack uses Python 3.12, immutable filesystem storage, PostgreSQL, dbt Core with dbt-postgres, and Airflow LocalExecutor on Docker Compose. Earlier Linux gates exercised revision and failure scenarios with controlled fixtures. The full Phase 6 orchestration gate recorded exit 124 during evidence export after its accepted assertions completed. Docker-stub checks cover the export repair and owner-runtime validation remains outstanding. Phase 8 covers a separately authorized static portfolio presentation. [Architecture](docs/local-architecture.md) · [Orchestration verification](docs/orchestration.md) · [Roadmap](docs/implementation-roadmap.md)
+The local stack uses Python 3.12, PostgreSQL, dbt Core with dbt-postgres, Airflow LocalExecutor and Docker Compose. Airflow coordinates bounded acquisition. Python retains immutable filesystem captures and replays them into transactional PostgreSQL warehouse loads. dbt rebuilds each full trailing window from frozen inputs, and quality checks gate promotion of the pinned release. Readers can use the previous valid release while a candidate is built. [Architecture](docs/local-architecture.md) ? [Orchestration verification](docs/orchestration.md)
+
+The bounded genuine run observed zero business revisions. Earlier controlled Linux gates exercised revisions and operational failures with synthetic fixtures. The full Phase 6 gate exited 124 during evidence export after its accepted assertions completed. Docker-stub checks cover the export repair. Owner-runtime verification remains outstanding. Extended continuous live operation and sustained quota remain unverified. Performance figures describe individual local measurements. [Verification boundaries](docs/engineering-evaluation.md#verification-boundaries-and-phase-8-handoff)
 
 ## Local development
 
@@ -57,3 +69,9 @@ For the acquisition-only Linux checks, use `wsl -d Ubuntu -- bash scripts/acquis
 | `.github/workflows/offline.yml` | Prepared Python 3.12 checks for Windows and Linux |
 
 The bounded warehouse and analytical gates use disposable validation databases, retained Phase 2C images and Phase 3 archives. [Warehouse gate](docs/warehouse.md#owner-verification-gate) · [Analytical gate](docs/analytics.md#owner-integration-gate) · [Roadmap](docs/implementation-roadmap.md)
+
+## Source and license
+
+Source: U.S. Geological Survey, Water Data for the Nation, OGC API v1 continuous discharge, accessed December 3, 2026. The static lab uses derived counts and gap summaries with public station identifiers. Its observation lineage trace is synthetic. [Data provenance, station credits and third-party rights](docs/data-provenance.md)
+
+Original software and associated project documentation are available under the [MIT license](LICENSE).
