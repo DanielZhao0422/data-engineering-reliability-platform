@@ -39,7 +39,7 @@ Schema 2 reads the retained comprehensive Phase 7 audit via stdin and joins only
 | Engineering aggregates and single-run recovery results | Accepted engineering evaluation | Included as authored HTML with denominators, scope notes and caveats. The engineering evaluation documents their scope. |
 | Synthetic cases | Checked-in gate assertions and accepted test reports | Included as authored HTML. Recorded tests and browser simulations are labeled separately. |
 
-The source citation, station cooperation credits and rights assessment are recorded in the [data provenance note](../docs/data-provenance.md) and the website?s [evidence notes](site/methods/index.html). The static projection contains public station identifiers and project-derived summaries. The genuine readings and their lineage remain outside the static projection.
+The source citation, station cooperation credits and rights assessment are recorded in the [data provenance note](../docs/data-provenance.md) and the website’s [evidence notes](site/methods/index.html). The static projection contains public station identifiers and project-derived summaries. The genuine readings and their lineage remain outside the static projection.
 
 Reproduce the projection using the private audit filename from the Phase 7 evidence inventory. Set `$retainedAudit` to its existing absolute WSL path. The command compares the retained input-derived projection against the checked-in candidate bytes without writing either file. The stored asset and HTML fallback are both in scope for disclosure review.
 
@@ -99,4 +99,4 @@ Phase 8C retains the approved design, shows the boundary close-up under the exis
 
 The manually dispatched [Pages workflow](../.github/workflows/pages.yml) runs for `main` in the intended public repository. It checks and archives the seven tracked files in `portfolio/site/`. The project-relative routes use a static site with no backend. Hosted deployment remains pending publication authorization. Keep browser profiles, screenshots, retained audit inputs and other private evidence in local ignored storage.
 
-[Proposed case study](https://danielzhao0422.github.io/data-engineering-reliability-platform/) ? [Proposed reliability lab](https://danielzhao0422.github.io/data-engineering-reliability-platform/demo/)
+[Proposed case study](https://danielzhao0422.github.io/data-engineering-reliability-platform/) · [Proposed reliability lab](https://danielzhao0422.github.io/data-engineering-reliability-platform/demo/)

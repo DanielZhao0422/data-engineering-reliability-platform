@@ -8,7 +8,7 @@ The engineering question is how an automated data platform can maintain correct,
 
 ## Source and workflow
 
-The [Phase 1A source contract](../research/source-feasibility/source-contract.md) and [source acceptance](../research/source-feasibility/source-acceptance.md) govern. Retain USGS Water Data OGC API v1 and ten primary instantaneous discharge series in western Washington. Fix the roster version and UTC cutoff for the 90-day bootstrap. Target hourly acquisition with three hours of overlap, daily recent-history reconciliation, and one older UTC day per series per day on a rotation across the remaining pilot horizon. Prioritize overdue checks and corroborated revision notices. Keep longer history backfills explicit. The tested roster windows showed 15-minute cadence. Continuous coverage and sustained quota from the intended egress are unverified.
+The retained Phase 1A source contract and acceptance assessment govern. The [acquisition guide](source-acquisition.md) documents the accepted public interface and roster. Retain USGS Water Data OGC API v1 and ten primary instantaneous discharge series in western Washington. Fix the roster version and UTC cutoff for the 90-day bootstrap. Target hourly acquisition with three hours of overlap, daily recent-history reconciliation, and one older UTC day per series per day on a rotation across the remaining pilot horizon. Prioritize overdue checks and corroborated revision notices. Keep longer history backfills explicit. The tested roster windows showed 15-minute cadence. Continuous coverage and sustained quota from the intended egress are unverified.
 
 ```mermaid
 flowchart LR
@@ -51,7 +51,7 @@ Start from 120 days for normal raw bodies/manifests, 14 for diagnostic partials,
 
 ## Warehouse and reconciliation
 
-Reuse the [Phase 1B logical warehouse and marts](../research/architecture/warehouse-design.md). Use separate PostgreSQL schemas for core, operational control, isolated candidates and approved releases. Pilot relations and constraints are:
+The local design builds on the historical Phase 1B logical warehouse and marts. See the [implemented PostgreSQL warehouse](warehouse.md). Use separate PostgreSQL schemas for core, operational control, isolated candidates and approved releases. Pilot relations and constraints are:
 
 | Relation | Grain and role |
 | --- | --- |

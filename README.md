@@ -6,7 +6,7 @@ During my software development internship at Terrasoft, I encountered data relia
 
 The local [case study](portfolio/site/index.html) and [interactive reliability lab](portfolio/site/demo/index.html) explain the architecture and let readers inspect the verified refresh, historical gaps and simulated failure scenarios. Start a static server for the full lab. [Preview instructions](portfolio/README.md#preview)
 
-Proposed GitHub Pages links, pending publication. [Case study](https://danielzhao0422.github.io/data-engineering-reliability-platform/) ? [Reliability lab](https://danielzhao0422.github.io/data-engineering-reliability-platform/demo/)
+Proposed GitHub Pages links, pending publication. [Case study](https://danielzhao0422.github.io/data-engineering-reliability-platform/) · [Reliability lab](https://danielzhao0422.github.io/data-engineering-reliability-platform/demo/)
 
 ## Verified engineering results
 
@@ -22,7 +22,7 @@ Proposed GitHub Pages links, pending publication. [Case study](https://danielzha
 
 The pilot covers ten primary instantaneous discharge series in western Washington through USGS Water Data OGC API v1. The live evaluation used a fixed 90-day bootstrap and a bounded one-hour refresh. Hourly polling with overlap and rotating historical rechecks remain a scheduling design. Sustained scheduling and quota characterization remain unverified. [Accepted roster](docs/source-acquisition.md#accepted-ten-series-roster) · [Historical acquisition](docs/historical-acquisition.md)
 
-The local stack uses Python 3.12, PostgreSQL, dbt Core with dbt-postgres, Airflow LocalExecutor and Docker Compose. Airflow coordinates bounded acquisition. Python retains immutable filesystem captures and replays them into transactional PostgreSQL warehouse loads. dbt rebuilds each full trailing window from frozen inputs, and quality checks gate promotion of the pinned release. Readers can use the previous valid release while a candidate is built. [Architecture](docs/local-architecture.md) ? [Orchestration verification](docs/orchestration.md)
+The local stack uses Python 3.12, PostgreSQL, dbt Core with dbt-postgres, Airflow LocalExecutor and Docker Compose. Airflow coordinates bounded acquisition. Python retains immutable filesystem captures and replays them into transactional PostgreSQL warehouse loads. dbt rebuilds each full trailing window from frozen inputs, and quality checks gate promotion of the pinned release. Readers can use the previous valid release while a candidate is built. [Architecture](docs/local-architecture.md) · [Orchestration verification](docs/orchestration.md)
 
 The bounded genuine run observed zero business revisions. Earlier controlled Linux gates exercised revisions and operational failures with synthetic fixtures. The full Phase 6 gate exited 124 during evidence export after its accepted assertions completed. Docker-stub checks cover the export repair. Owner-runtime verification remains outstanding. Extended continuous live operation and sustained quota remain unverified. Performance figures describe individual local measurements. [Verification boundaries](docs/engineering-evaluation.md#verification-boundaries-and-phase-8-handoff)
 
