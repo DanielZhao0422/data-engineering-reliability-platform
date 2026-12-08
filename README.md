@@ -6,7 +6,7 @@ During my software development internship at Terrasoft, I encountered data relia
 
 The local [case study](portfolio/site/index.html) and [interactive reliability lab](portfolio/site/demo/index.html) explain the architecture and let readers inspect the verified refresh, historical gaps and simulated failure scenarios. Start a static server for the full lab. [Preview instructions](portfolio/README.md#preview)
 
-Proposed GitHub Pages links, pending publication. [Case study](https://danielzhao0422.github.io/data-engineering-reliability-platform/) · [Reliability lab](https://danielzhao0422.github.io/data-engineering-reliability-platform/demo/)
+Live on GitHub Pages. [Case study](https://danielzhao0422.github.io/data-engineering-reliability-platform/) · [Reliability lab](https://danielzhao0422.github.io/data-engineering-reliability-platform/demo/)
 
 ## Verified engineering results
 

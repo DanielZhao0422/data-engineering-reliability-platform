@@ -1,6 +1,6 @@
 # Case study and reliability lab
 
-The final local presentation uses HTML, CSS, one JavaScript module and a small allowlisted quality dataset. The landing page explains the organizational reliability problem and introduces the six primary technologies. Its motivation section credits the owner’s software development internship at Terrasoft and distinguishes that exposure to water-level monitoring from the independent project’s use of public USGS river discharge data. The presentation directory is the proposed Pages web root.
+The final local presentation uses HTML, CSS, one JavaScript module and a small allowlisted quality dataset. The landing page explains the organizational reliability problem and introduces the six primary technologies. Its motivation section credits the owner’s software development internship at Terrasoft and distinguishes that exposure to water-level monitoring from the independent project’s use of public USGS river discharge data. The presentation directory is the GitHub Pages web root.
 
 ## Preview
 
@@ -89,14 +89,14 @@ Screenshots are retained in ignored `artifacts/portfolio-8c/`. Pass the installe
 | Path | Review observation |
 | --- | --- |
 | Recruiter | At 390 px, the first viewport contains the purpose, all six technologies, the Terrasoft motivation link and the release walkthrough action. The linked motivation distinguishes the independent experiment. The headline results follow the short run summary. The 30–60-second path is an editorial assessment from the rendered page. It was not timed with independent participants. |
-| Technical interviewer | The architecture figure shows stage and runtime boundaries. Engineering disclosures link to controlled test evidence, the exact metric definitions and the source map. The release boundary view separates persisted observations from release membership. The lab keeps recorded synthetic evidence separate from the current simulated state. Source paths on the site are paired with clickable links in this guide while the public code location is pending. |
+| Technical interviewer | The architecture figure shows stage and runtime boundaries. Engineering disclosures link to controlled test evidence, the exact metric definitions and the source map. The release boundary view separates persisted observations from release membership. The lab keeps recorded synthetic evidence separate from the current simulated state. Source paths on the site are paired with clickable links in this guide. |
 
 ## Scope and checkpoint
 
 Phase 8C retains the approved design, shows the boundary close-up under the existing refresh control, and uses scenario-specific state diagrams within the existing stepper. The no-script view exposes every step and outcome. Real station names and site numbers replaced aliases using the accepted roster. The synthetic observation trace stays separate from the genuine quality evidence.
 
-## Proposed GitHub Pages deployment
+## GitHub Pages deployment
 
-The manually dispatched [Pages workflow](../.github/workflows/pages.yml) runs for `main` in the intended public repository. It checks and archives the seven tracked files in `portfolio/site/`. The project-relative routes use a static site with no backend. Hosted deployment remains pending publication authorization. Keep browser profiles, screenshots, retained audit inputs and other private evidence in local ignored storage.
+The manually dispatched [Pages workflow](../.github/workflows/pages.yml) runs for `main` in the public repository. It checks and archives the seven tracked files in `portfolio/site/`. The project-relative routes use a static site with no backend. Keep browser profiles, screenshots, retained audit inputs and other private evidence in local ignored storage.
 
-[Proposed case study](https://danielzhao0422.github.io/data-engineering-reliability-platform/) · [Proposed reliability lab](https://danielzhao0422.github.io/data-engineering-reliability-platform/demo/)
+[Case study](https://danielzhao0422.github.io/data-engineering-reliability-platform/) · [Reliability lab](https://danielzhao0422.github.io/data-engineering-reliability-platform/demo/)
