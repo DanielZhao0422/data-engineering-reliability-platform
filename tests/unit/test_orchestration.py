@@ -164,7 +164,7 @@ class IdentityAndActivationTests(unittest.TestCase):
 
     def test_references_cannot_escape_private_volume(self):
         with TemporaryDirectory() as folder:
-            root = Path(folder)
+            root = Path(folder).resolve()
             self.assertEqual(confined(root, "run/complete.json"), root / "run/complete.json")
             with self.assertRaisesRegex(WarehouseError, "unsafe_manifest_reference"):
                 confined(root, "../unapproved.json")
